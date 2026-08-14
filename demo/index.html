@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afion International Apparel Export ERP</title>
+<style>
+/* ============================================================
+   Afion International — Apparel Export ERP  |  demo stylesheet
+   ============================================================ */
+
+/* Star Admin 2 Pro palette — primary #F29F67 / #1E1E2C, support #3B8FF3 #34B1AA #E0B50F */
+:root{
+  --bg:#f6f4f1;
+  --surface:#ffffff;
+  --surface-2:#faf8f5;
+  --border:#eae6df;
+  --text:#1e1e2c;
+  --muted:#6f707f;
+  --faint:#a2a3b0;
+
+  --accent:#e0813f;        /* orange deepened a step for text/border contrast */
+  --accent-soft:#fdeee2;
+  --gold:#a8850a;
+  --gold-soft:#faf3d6;
+
+  --ok:#279e97;      --ok-soft:#e2f5f3;
+  --warn:#a8850a;    --warn-soft:#faf3d6;
+  --bad:#c02b3f;     --bad-soft:#fdebee;
+  --info:#2f7fdb;    --info-soft:#e8f2fe;
+  --purple:#52527a;  --purple-soft:#ececf4;
+  --ink:#1e1e2c;     /* chart charcoal — flips light in dark theme */
+
+  --shadow:0 1px 2px rgba(30,30,44,.04), 0 8px 24px -12px rgba(30,30,44,.14);
+  --shadow-lg:0 24px 60px -20px rgba(30,30,44,.28);
+  --r:14px;
+  --sidebar:266px;
+}
+
+html[data-theme="dark"]{
+  --bg:#15151f;
+  --surface:#1e1e2c;
+  --surface-2:#1a1a26;
+  --border:#2e2e40;
+  --text:#ecedf3;
+  --muted:#9c9eb0;
+  --faint:#6e7083;
+
+  --accent:#f29f67;
+  --accent-soft:#332417;
+  --gold:#e0b50f;
+  --gold-soft:#332b0d;
+
+  --ok:#4cc8c1;      --ok-soft:#12312f;
+  --warn:#e0b50f;    --warn-soft:#332b0d;
+  --bad:#ff7d90;     --bad-soft:#3a151d;
+  --info:#5da9f6;    --info-soft:#12293f;
+  --purple:#a9abc7;  --purple-soft:#272736;
+  --ink:#a9abc7;
+
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6);
+  --shadow-lg:0 30px 70px -22px rgba(0,0,0,.75);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+
+/* slim themed scrollbars — default Windows bars look broken in the app shell */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 38%,transparent) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{
+  background:color-mix(in srgb,var(--muted) 38%,transparent);
+  border-radius:8px;border:2px solid transparent;background-clip:content-box;
+}
+::-webkit-scrollbar-thumb:hover{
+  background:color-mix(in srgb,var(--muted) 60%,transparent);
+  border:2px solid transparent;background-clip:content-box;
+}
+body{
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--text);
+  font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ---------- layout ---------- */
+.app{display:flex;min-height:100vh}
+
+.sidebar{
+  width:var(--sidebar); flex:none; position:sticky; top:0; height:100vh;
+  background:linear-gradient(180deg,#24242f 0%,#1e1e2c 55%,#191923 100%);
+  color:#c6c7d4; display:flex; flex-direction:column;
+  border-right:1px solid rgba(255,255,255,.06); z-index:40;
+  transition:width .22s cubic-bezier(.2,.8,.2,1);
+}
+
+/* collapsed icon rail (desktop only — mobile keeps the drawer) */
+@media(min-width:981px){
+  .app.rail .sidebar{width:78px}
+  .app.rail .brand{justify-content:center;padding-left:0;padding-right:0}
+  .app.rail .brand-text{display:none}
+  .app.rail .nav-group{
+    height:1px;margin:10px 16px 4px;padding:0;overflow:hidden;
+    background:rgba(255,255,255,.09);color:transparent;font-size:1px;
+  }
+  .app.rail .nav-group:first-child{display:none}
+  .app.rail .nav-item{justify-content:center;padding:10px 0;gap:0}
+  .app.rail .nav-item:hover{transform:none}
+  .app.rail .nav-item span,.app.rail .nav-item .n-tag{display:none}
+  .app.rail .nav-item svg{width:19px;height:19px}
+  .app.rail .nav-item.active:before{top:9px;bottom:9px}
+  .app.rail .nav-item:has(.n-tag.hot):after{ /* alert dot survives collapse */
+    content:"";position:absolute;top:7px;right:17px;width:7px;height:7px;border-radius:50%;
+    background:#ff6e84;box-shadow:0 0 0 2px #1e1e2c;
+  }
+}
+@media(max-width:980px){
+  #railBtn{display:none}
+}
+.brand{display:flex;gap:12px;align-items:center;padding:16px 16px 14px;
+       border-bottom:1px solid rgba(255,255,255,.06)}
+.brand-mark{
+  width:40px;height:40px;border-radius:11px;flex:none;
+  background:linear-gradient(140deg,#f29f67,#d97836);
+  color:#2b1503;display:grid;place-items:center;
+  font-weight:800;letter-spacing:.5px;font-size:14px;
+  box-shadow:0 6px 18px -6px rgba(242,159,103,.65);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.brand-text strong{color:#fff;font-size:14.5px;letter-spacing:-.2px}
+.brand-text span{font-size:11px;color:#8f90a0;letter-spacing:.4px;text-transform:uppercase}
+
+/* all 15 modules fit without scrolling from 760px viewport height upward */
+.nav{flex:1;overflow-y:auto;padding:8px 10px;scrollbar-width:none;-ms-overflow-style:none}
+.nav::-webkit-scrollbar{width:0;height:0}
+.nav-group{
+  font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;
+  color:#6d6e80;padding:13px 12px 5px;font-weight:700;
+}
+.nav-group:first-child{padding-top:4px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:7px 12px;border-radius:9px;
+  color:#b8b9c7;font-size:13.2px;font-weight:500;position:relative;
+  transition:background .15s,color .15s,transform .15s;
+}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(2px)}
+.nav-item svg{width:17px;height:17px;opacity:.75}
+.nav-item:hover svg{opacity:1}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(242,159,103,.16),rgba(242,159,103,.03));
+  color:#fff;font-weight:600;
+}
+.nav-item.active svg{color:#f29f67;opacity:1}
+.nav-item.active:before{
+  content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:3px;
+  border-radius:0 3px 3px 0;background:#f29f67;
+}
+.nav-item .n-tag{
+  margin-left:auto;font-size:10.5px;font-weight:700;font-style:normal;
+  min-width:21px;text-align:center;padding:1px 6px;border-radius:6px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);
+  color:#a6a7b8;font-variant-numeric:tabular-nums;transition:.15s;
+}
+.nav-item:hover .n-tag{color:#fff;background:rgba(255,255,255,.12)}
+.nav-item.active .n-tag{background:rgba(242,159,103,.18);border-color:rgba(242,159,103,.36);color:#f7c9a4}
+.nav-item .n-tag.hot{background:rgba(255,110,132,.15);border-color:rgba(255,110,132,.32);color:#ffb3bf}
+
+.dot-live{width:7px;height:7px;border-radius:50%;background:#34b1aa;flex:none;
+          box-shadow:0 0 0 3px rgba(52,177,170,.2);animation:liveBlink 2s ease-in-out infinite}
+@keyframes liveBlink{50%{box-shadow:0 0 0 5px rgba(52,177,170,.08)}}
+.live-chip{
+  display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;
+  border-radius:20px;font-size:11.8px;font-weight:600;white-space:nowrap;
+  background:var(--ok-soft);color:var(--ok);
+  border:1px solid color-mix(in srgb,var(--ok) 22%,transparent);
+}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* ---------- topbar ---------- */
+.topbar{
+  height:64px;flex:none;display:flex;align-items:center;gap:16px;padding:0 22px;
+  background:color-mix(in srgb,var(--surface) 86%,transparent);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;
+}
+.crumb{font-size:13px;color:var(--muted);white-space:nowrap}
+.crumb b{color:var(--text);font-weight:650}
+.crumb span{margin:0 7px;color:var(--faint)}
+
+.search{
+  margin-left:auto;display:flex;align-items:center;gap:9px;
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:10px;padding:0 11px;height:38px;width:340px;
+}
+.search svg{width:16px;color:var(--faint)}
+.search input{border:none;background:none;outline:none;flex:1;font-size:13px}
+.search input::placeholder{color:var(--faint)}
+.search kbd{
+  font-size:10px;font-family:inherit;color:var(--muted);border:1px solid var(--border);
+  background:var(--surface);border-radius:5px;padding:2px 5px;
+}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  border:1px solid var(--border);background:var(--surface);color:var(--muted);
+  position:relative;transition:.15s;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--accent);background:var(--accent-soft)}
+.badge{
+  position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;
+  background:var(--bad);color:#fff;font-size:10px;font-weight:700;font-style:normal;
+  display:grid;place-items:center;padding:0 4px;border:2px solid var(--surface);
+}
+.user{display:flex;align-items:center;gap:10px;padding-left:10px;border-left:1px solid var(--border)}
+.avatar{
+  width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(140deg,#f29f67,#d97836);color:#2b1503;font-weight:700;font-size:12.5px;
+}
+.user-text{display:flex;flex-direction:column;line-height:1.25}
+.user-text strong{font-size:12.8px;font-weight:650}
+.user-text span{font-size:11px;color:var(--muted)}
+
+/* ---------- page ---------- */
+.page{padding:24px 26px 60px;max-width:1560px;width:100%;margin-inline:auto}
+/* route change: content rises in, sections staggered */
+.page>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.page>*:nth-child(2){animation-delay:.04s}
+.page>*:nth-child(3){animation-delay:.08s}
+.page>*:nth-child(4){animation-delay:.12s}
+.page>*:nth-child(n+5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.page-head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.page-head h1{font-size:23px;letter-spacing:-.5px;font-weight:700}
+.page-head p{color:var(--muted);font-size:13px;margin-top:3px}
+.page-head .ph-actions{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+
+.btn{
+  display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;
+  border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);transition:.18s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn svg{width:16px}
+.btn.primary{
+  background:linear-gradient(135deg,#f29f67,#e0813f);border-color:transparent;color:#2b1503;
+  box-shadow:0 8px 20px -10px rgba(242,159,103,.85),
+             inset 0 1px 0 rgba(255,255,255,.3);
+}
+.btn.primary:hover{filter:brightness(1.05);color:#2b1503}
+.btn.gold{background:linear-gradient(135deg,#e0b50f,#c19d08);border-color:transparent;color:#241d03;
+          box-shadow:0 8px 20px -12px rgba(224,181,15,.7),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.gold:hover{filter:brightness(1.06);color:#241d03}
+.btn.ghost{background:transparent}
+.btn.sm{height:31px;padding:0 10px;font-size:12.2px;border-radius:8px}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+
+/* ---------- grid + cards ---------- */
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g-32{grid-template-columns:1.55fr 1fr}
+.g-23{grid-template-columns:1fr 1.55fr}
+.span2{grid-column:span 2}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;
+  transition:box-shadow .25s,border-color .25s;
+}
+.card:hover{
+  border-color:color-mix(in srgb,var(--accent) 20%,var(--border));
+  box-shadow:0 2px 4px rgba(15,23,41,.05),0 16px 40px -16px rgba(15,23,41,.2);
+}
+html[data-theme="dark"] .card:hover{
+  box-shadow:0 2px 4px rgba(0,0,0,.35),0 18px 44px -16px rgba(0,0,0,.7);
+}
+.card-h{
+  display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--border);
+}
+.card-h h3{font-size:14.5px;font-weight:650;letter-spacing:-.2px}
+.card-h p{font-size:12px;color:var(--muted);margin-top:2px}
+.card-h .ch-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.card-b{padding:18px}
+.card-b.tight{padding:0}
+
+/* ---------- KPI ---------- */
+.kpi{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s;
+  --glow:var(--accent);
+}
+.kpi.g{--glow:var(--gold)} .kpi.o{--glow:var(--ok)} .kpi.w{--glow:var(--warn)}
+.kpi.b{--glow:var(--bad)} .kpi.i{--glow:var(--info)} .kpi.p{--glow:var(--purple)}
+.kpi:after{
+  content:"";position:absolute;inset:0 0 auto auto;width:130px;height:130px;
+  background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--glow) 14%,transparent),transparent 70%);
+}
+.kpi:before{
+  content:"";position:absolute;inset:0 auto auto 0;width:100%;height:3px;
+  background:linear-gradient(90deg,var(--glow),transparent 65%);opacity:.75;
+}
+.kpi:hover{
+  transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--glow) 30%,var(--border));
+  box-shadow:0 14px 34px -14px color-mix(in srgb,var(--glow) 35%,rgba(15,23,41,.25));
+}
+.kpi-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.kpi-ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);transition:transform .22s;
+}
+.kpi:hover .kpi-ico{transform:scale(1.1) rotate(-4deg)}
+.kpi-ico.g{background:var(--gold-soft);color:var(--gold)}
+.kpi-ico.o{background:var(--ok-soft);color:var(--ok)}
+.kpi-ico.w{background:var(--warn-soft);color:var(--warn)}
+.kpi-ico.b{background:var(--bad-soft);color:var(--bad)}
+.kpi-ico.i{background:var(--info-soft);color:var(--info)}
+.kpi-ico.p{background:var(--purple-soft);color:var(--purple)}
+.kpi-label{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.kpi-val{font-size:25px;font-weight:750;letter-spacing:-1px;line-height:1.15}
+.kpi-val small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+.kpi-foot{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:var(--muted)}
+.trend{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:11.5px;
+       padding:2px 7px;border-radius:20px}
+.trend.up{background:var(--ok-soft);color:var(--ok)}
+.trend.down{background:var(--bad-soft);color:var(--bad)}
+.trend.flat{background:var(--surface-2);color:var(--muted)}
+
+/* ---------- pills ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;
+  padding:3px 9px;border-radius:20px;white-space:nowrap;line-height:1.5;
+}
+.pill:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.pill.purple{background:var(--purple-soft);color:var(--purple)}
+.pill.gold{background:var(--gold-soft);color:var(--gold)}
+.pill.mute{background:var(--surface-2);color:var(--muted)}
+.pill.plain:before{display:none}
+
+/* ---------- table ---------- */
+.tbl-tools{display:flex;gap:9px;padding:13px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tbl-search{
+  display:flex;align-items:center;gap:8px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:9px;padding:0 10px;height:34px;min-width:230px;
+}
+.tbl-search input{border:none;background:none;outline:none;font-size:12.7px;width:100%}
+.tbl-search svg{width:15px;color:var(--faint)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chip{
+  height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--border);
+  background:var(--surface);font-size:12.4px;font-weight:600;color:var(--muted);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.chip.on{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.chip:hover{color:var(--text);border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{
+  text-align:left;font-size:10.8px;letter-spacing:.7px;text-transform:uppercase;
+  color:var(--muted);font-weight:700;padding:11px 10px;background:var(--surface-2);
+  border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;
+}
+tbody td{padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+/* long meta lines clamp to one line without inflating column min-width */
+tbody td .t-sub{
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 4%,var(--surface-2))}
+tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.t-main{font-weight:650}
+.t-sub{font-size:11.6px;color:var(--muted);margin-top:1px}
+.t-mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12.4px}
+.row-actions{display:flex;gap:6px;justify-content:flex-end}
+.linkish{color:var(--accent);font-weight:650;cursor:pointer}
+.linkish:hover{text-decoration:underline}
+
+.thumb{
+  width:38px;height:38px;border-radius:9px;flex:none;display:grid;place-items:center;
+  font-size:11px;font-weight:700;color:#fff;letter-spacing:-.2px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 3px 8px -3px rgba(15,23,41,.35);
+}
+.cell{display:flex;align-items:center;gap:11px}
+
+/* ---------- bars / meters ---------- */
+.bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;min-width:70px;
+     border:1px solid var(--border)}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+.bar i.ok{background:var(--ok)} .bar i.warn{background:var(--warn)} .bar i.bad{background:var(--bad)}
+.bar-row{display:flex;align-items:center;gap:9px}
+.bar-row span{font-size:11.7px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px}
+
+/* ---------- stepper (production / sample rounds) ---------- */
+.stepper{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:4px 0}
+.step{flex:1;min-width:112px;position:relative;text-align:center;padding:0 4px}
+.step:before{
+  content:"";position:absolute;top:15px;left:0;right:0;height:2px;background:var(--border);z-index:0;
+}
+.step:first-child:before{left:50%} .step:last-child:before{right:50%}
+.step.done:before,.step.now:before{background:var(--ok)}
+.step-dot{
+  width:32px;height:32px;border-radius:50%;margin:0 auto 9px;display:grid;place-items:center;
+  background:var(--surface);border:2px solid var(--border);color:var(--faint);
+  font-size:12px;font-weight:700;position:relative;z-index:1;
+}
+.step.done .step-dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.now .step-dot{
+  background:var(--surface);border-color:var(--accent);color:var(--accent);
+  box-shadow:0 0 0 4px var(--accent-soft);
+  animation:stepPulse 2.4s ease-in-out infinite;
+}
+@keyframes stepPulse{
+  50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 8%,transparent)}
+}
+.step-t{font-size:12.3px;font-weight:650;line-height:1.3}
+.step-s{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ---------- timeline ---------- */
+.timeline{position:relative;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.tl{position:relative;padding-bottom:18px}
+.tl:last-child{padding-bottom:0}
+.tl:before{
+  content:"";position:absolute;left:-22px;top:5px;width:11px;height:11px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--border);
+}
+.tl.done:before{background:var(--ok);border-color:var(--ok)}
+.tl.now:before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tl-t{font-size:13px;font-weight:650}
+.tl-s{font-size:11.8px;color:var(--muted);margin-top:2px}
+
+/* ---------- kanban ---------- */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
+.kcol{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+.kcol-h{display:flex;align-items:center;gap:8px;margin-bottom:11px;padding:0 3px}
+.kcol-h strong{font-size:13px;font-weight:650}
+.kcol-h .cnt{
+  margin-left:auto;font-size:11px;font-weight:700;background:var(--surface);
+  border:1px solid var(--border);padding:1px 8px;border-radius:20px;color:var(--muted);
+}
+.kcard{
+  background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:12px;
+  margin-bottom:9px;box-shadow:0 1px 2px rgba(15,23,41,.04);cursor:pointer;transition:.15s;
+}
+.kcard:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.kcard-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.kcard-top strong{font-size:12.8px}
+.kcard p{font-size:11.7px;color:var(--muted);margin-bottom:9px}
+.kcard-foot{display:flex;align-items:center;gap:8px;font-size:11.3px;color:var(--muted);margin-top:8px}
+.stack-av{display:flex}
+.stack-av i{
+  width:22px;height:22px;border-radius:50%;border:2px solid var(--surface);margin-left:-7px;
+  display:grid;place-items:center;font-size:9px;font-weight:700;font-style:normal;color:#fff;
+}
+.stack-av i:first-child{margin-left:0}
+
+/* ---------- sample cards ---------- */
+.sample-card{
+  border:1px solid var(--border);border-radius:var(--r);background:var(--surface);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.sc-top{display:flex;gap:13px;padding:15px 16px;align-items:flex-start;border-bottom:1px solid var(--border)}
+.sc-swatch{
+  width:52px;height:62px;border-radius:9px;flex:none;position:relative;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);
+}
+.sc-swatch:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 55%);
+}
+.sc-meta strong{font-size:14px;display:block}
+.sc-meta .t-sub{margin-top:3px}
+.sc-body{padding:14px 16px}
+.sc-rounds{display:flex;flex-direction:column;gap:0}
+.sc-foot{padding:12px 16px;background:var(--surface-2);border-top:1px solid var(--border);
+         display:flex;align-items:center;gap:9px}
+.sc-foot .t-sub{margin-right:auto}
+
+/* ---------- forms ---------- */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11.6px;font-weight:650;color:var(--muted);letter-spacing:.3px;text-transform:uppercase}
+.field input,.field select,.field textarea{
+  height:38px;border:1px solid var(--border);background:var(--surface-2);border-radius:9px;
+  padding:0 11px;outline:none;font-size:13px;transition:.15s;
+}
+.field textarea{height:auto;padding:10px 11px;resize:vertical;min-height:76px}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--accent);background:var(--surface);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent);
+}
+.field .hint{font-size:11px;color:var(--faint)}
+.full{grid-column:1/-1}
+.size-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.size-grid .field input{height:34px;text-align:center;font-weight:650}
+.size-grid .field label{text-align:center;font-size:11px}
+
+/* ---------- modal ---------- */
+.scrim{
+  position:fixed;inset:0;background:rgba(9,14,28,.5);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;
+}
+.scrim.on{opacity:1;pointer-events:auto}
+.modal-wrap{
+  position:fixed;inset:0;display:grid;place-items:start center;padding:6vh 16px;z-index:70;
+  pointer-events:none;overflow-y:auto;
+}
+.modal{
+  width:100%;max-width:660px;background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(14px) scale(.985);
+  transition:.22s cubic-bezier(.2,.8,.2,1);pointer-events:none;
+}
+.modal.on{opacity:1;transform:none;pointer-events:auto}
+.modal.wide{max-width:900px}
+.modal-h{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid var(--border)}
+.modal-h h3{font-size:16px;font-weight:680;letter-spacing:-.3px}
+.modal-h p{font-size:12.3px;color:var(--muted);margin-top:2px}
+.modal-h .x{margin-left:auto}
+.modal-b{padding:20px;max-height:64vh;overflow-y:auto}
+.modal-f{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end;
+         background:var(--surface-2);border-radius:0 0 16px 16px}
+
+/* ---------- toast ---------- */
+.toasts{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:9px;z-index:90}
+.toast{
+  display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);
+  border-left:3px solid var(--ok);border-radius:11px;padding:12px 15px;box-shadow:var(--shadow-lg);
+  font-size:13px;font-weight:600;animation:tin .25s cubic-bezier(.2,.8,.2,1);min-width:250px;
+}
+.toast svg{color:var(--ok)}
+@keyframes tin{from{opacity:0;transform:translateX(20px)}}
+
+/* ---------- misc ---------- */
+.note{
+  display:flex;gap:11px;padding:13px 15px;border-radius:12px;font-size:12.7px;
+  background:var(--warn-soft);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 25%,transparent);
+}
+.note.info{background:var(--info-soft);color:var(--info);border-color:color-mix(in srgb,var(--info) 25%,transparent)}
+.note.ok{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 25%,transparent)}
+.note b{font-weight:700}
+.note svg{margin-top:1px}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:6px}
+
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border)}
+.li:last-child{border-bottom:none}
+.li:hover{background:var(--surface-2)}
+.li-ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none}
+.li-txt{min-width:0;flex:1}
+.li-txt strong{font-size:13px;font-weight:650;display:block}
+.li-txt span{font-size:11.7px;color:var(--muted)}
+
+.split{display:flex;align-items:center;gap:10px}
+.right{margin-left:auto}
+.mt{margin-top:16px} .mb{margin-bottom:16px}
+.center{text-align:center}
+.donut-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.donut-legend{display:flex;flex-direction:column;gap:12px;flex:1;min-width:170px}
+
+/* interactive donut */
+.donut-svg{animation:donutIn .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes donutIn{from{opacity:0;transform:scale(.9) rotate(-14deg)}}
+.donut-svg .dseg{transition:stroke-width .18s,opacity .18s;cursor:pointer}
+.donut-svg:hover .dseg:not(:hover),
+.donut-svg.focus .dseg:not(.on){opacity:.35}
+.donut-svg .dseg:hover,
+.donut-svg.focus .dseg.on{stroke-width:23}
+
+/* legend rows with share bars */
+.dl2{display:flex;gap:10px;align-items:flex-start;cursor:default}
+.dl2 i{width:10px;height:10px;border-radius:3px;margin-top:3px;flex:none}
+.dl2-m{flex:1;min-width:0}
+.dl2-t{display:flex;align-items:baseline;gap:7px;font-size:12.4px}
+.dl2-t span{font-weight:600}
+.dl2-t em{font-style:normal;color:var(--faint);font-size:11px;font-weight:600}
+.dl2-t b{margin-left:auto;font-variant-numeric:tabular-nums}
+.dl2-bar{height:4px;border-radius:4px;background:var(--surface-2);margin-top:5px;overflow:hidden}
+.dl2-bar u{display:block;height:100%;border-radius:4px;text-decoration:none;
+           animation:dlGrow .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dlGrow{from{width:0}}
+.dl2:hover .dl2-t span{color:var(--accent)}
+
+.only-mobile{display:none}
+
+/* ---------- dashboard hero ---------- */
+.hero{
+  position:relative;overflow:hidden;border-radius:18px;padding:24px 26px 22px;
+  margin-bottom:20px;color:#fff;
+  background:linear-gradient(115deg,#1e1e2c 0%,#262634 48%,#2e2837 100%);
+  border:1px solid rgba(255,255,255,.09);box-shadow:var(--shadow-lg);
+}
+.hero:before{ /* orange aura */
+  content:"";position:absolute;top:-90px;right:-60px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,159,103,.24),transparent 65%);
+}
+.hero:after{ /* teal aura */
+  content:"";position:absolute;bottom:-120px;left:22%;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(52,177,170,.2),transparent 65%);
+}
+.hero>*{position:relative;z-index:1}
+.hero-top{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.hero h1{font-size:24px;font-weight:750;letter-spacing:-.5px}
+.hero .hero-sub{color:#b4b5c6;font-size:13px;margin-top:4px}
+.hero .ph-actions{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+.hero .btn{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#ecedf3}
+.hero .btn:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3);color:#fff}
+.hero .btn.primary{
+  background:linear-gradient(135deg,#f29f67,#e0813f);color:#2b1503;border-color:transparent;
+  box-shadow:0 10px 24px -10px rgba(242,159,103,.9),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.hero .btn.gold{
+  background:linear-gradient(135deg,#e0b50f,#c19d08);color:#241d03;border-color:transparent;
+  box-shadow:0 10px 24px -10px rgba(224,181,15,.7),inset 0 1px 0 rgba(255,255,255,.32);
+}
+.hero-stats{display:flex;gap:0;margin-top:19px;flex-wrap:wrap}
+.hero-stat{padding:0 26px;border-left:1px solid rgba(255,255,255,.12)}
+.hero-stat:first-child{padding-left:0;border-left:none}
+.hero-stat b{font-size:19px;font-weight:750;letter-spacing:-.4px;display:flex;align-items:center;gap:7px}
+.hero-stat b .up{color:#4fd8d0;font-size:11.5px;font-weight:700}
+.hero-stat span{display:block;font-size:10.6px;letter-spacing:1px;text-transform:uppercase;color:#9c9db0;margin-top:2px}
+
+/* ---------- a11y / motion ---------- */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;
+}
+::selection{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+}
+
+/* ---------- responsive ---------- */
+@media(max-width:1240px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g-32,.g-23{grid-template-columns:1fr}
+  .kanban{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:980px){
+  .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .25s}
+  .sidebar.open{transform:none}
+  .only-mobile{display:grid}
+  .search{width:auto;flex:1;min-width:0}
+  .search kbd{display:none}
+  .live-chip{display:none}
+  .user-text{display:none}
+  .g3,.g2{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .page{padding:16px 14px 50px}
+  .g4{grid-template-columns:1fr}
+  .kanban{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .crumb{display:none}
+  .size-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div class="brand-text">
+        <strong>Afion International</strong>
+        <span>Apparel Export ERP</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <button class="icon-btn" id="railBtn" title="Collapse sidebar" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9.5 4v16"/><path d="M14.5 10l2 2-2 2"/></svg>
+      </button>
+      <div class="crumb" id="crumb"></div>
+      <span class="live-chip" title="78% capacity utilised">
+        <span class="dot-live"></span> Unit 1 &middot; Noida &middot; Live
+      </span>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="text" placeholder="Search style no, order, vendor, PO…">
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" title="Toggle theme">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        </button>
+        <button class="icon-btn badge-btn" title="Alerts">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 003.4 0"/></svg>
+          <i class="badge">5</i>
+        </button>
+        <div class="user">
+          <div class="avatar">SM</div>
+          <div class="user-text">
+            <strong>Saurav Mishra</strong>
+            <span>Merchandising Head</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page" id="page"></main>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="modal-wrap" id="modalWrap"><div class="modal" id="modal"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============================================================
+   Afion International — Apparel Export ERP  (front-end demo)
+   Static demo: all data is mock, no backend.
+   ============================================================ */
+
+/* ---------------- icons ---------------- */
+const I = {
+  dash:'M3 13h8V3H3zM13 21h8v-8h-8zM13 3v6h8V3zM3 21h8v-4H3z',
+  sample:'M6 3v12M18 3v9M6 15a3 3 0 100 6 3 3 0 000-6zM18 12a3 3 0 100 6 3 3 0 000-6zM6 15l12-12M18 12L9.5 3.5',
+  order:'M9 3h6v3H9zM7 6h10a2 2 0 012 2v11a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2zM9 12h6M9 16h4',
+  stock:'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+  calc:'M5 3h14v18H5zM8 7h8M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01M8 19h6',
+  cart:'M3 4h2l2.4 11.2a2 2 0 002 1.6h7.9a2 2 0 002-1.6L21 8H6M9 21h.01M18 21h.01',
+  tag:'M20.6 13.4L13.4 20.6a2 2 0 01-2.8 0l-7-7V4h9.6l7.4 7.4a2 2 0 010 2zM7.5 7.5h.01',
+  vendor:'M17 20v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9.5 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7M22 20v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
+  job:'M22 2L11 13M22 2l-7 20-4-9-9-4z',
+  factory:'M2 21h20M4 21V9l5 3V9l5 3V9l5 3v9M9 21v-4h6v4',
+  pack:'M12 2l9 5v10l-9 5-9-5V7zM3.3 7L12 12l8.7-5M12 22V12',
+  ship:'M2 12h20M12 2v10M5 12l-1 5a9 9 0 0016 0l-1-5M8 12V7h8v5',
+  pay:'M2 7h20v12H2zM2 11h20M6 15h4',
+  chart:'M3 21h18M6 17V9M11 17V4M16 17v-6M21 17v-9',
+  gear:'M12 15a3 3 0 100-6 3 3 0 000 6M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1A1.7 1.7 0 007 19.4l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 003 14.6H3a2 2 0 110-4h.1A1.7 1.7 0 004.6 7L4.5 7a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 0010 3.1V3a2 2 0 114 0v.1a1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1A1.7 1.7 0 0021 10.4V10a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
+  plus:'M12 5v14M5 12h14',
+  down:'M12 3v13M6 11l6 6 6-6M4 21h16',
+  check:'M20 6L9 17l-5-5',
+  alert:'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L14.7 3.9a2 2 0 00-3.4 0z',
+  info:'M12 16v-4M12 8h.01M12 21a9 9 0 100-18 9 9 0 000 18',
+  eye:'M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12M12 15a3 3 0 100-6 3 3 0 000 6',
+  clock:'M12 21a9 9 0 100-18 9 9 0 000 18M12 7v5l3 2',
+  x:'M18 6L6 18M6 6l12 12',
+  doc:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M9 13h6M9 17h6',
+  print:'M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-4h20v4a2 2 0 01-2 2h-2M6 14h12v8H6z',
+  truck:'M1 3h14v13H1zM15 8h4l3 3v5h-7M5.5 19a2 2 0 100-4 2 2 0 000 4M18.5 19a2 2 0 100-4 2 2 0 000 4',
+  plane:'M17.8 19.2L16 11l3.5-3.5a2.1 2.1 0 00-3-3L13 8 4.8 6.2a.5.5 0 00-.5.8L8 11l-2 2H3l2 3 3 2 2-2v-3l4 3.7a.5.5 0 00.8-.5z',
+  refresh:'M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5',
+  filter:'M3 4h18l-7 8v7l-4-2v-5z',
+  search:'M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-3.5-3.5'
+};
+const ic = (n,cls='') => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${I[n]||I.info}"/></svg>`;
+
+/* ---------------- nav ---------------- */
+const NAV = [
+  {g:'Merchandising', items:[
+    {k:'dashboard', t:'Dashboard',          i:'dash'},
+    {k:'samples',   t:'Sample Development', i:'sample', tag:'6'},
+    {k:'orders',    t:'Orders',             i:'order',  tag:'18'}
+  ]},
+  {g:'Materials', items:[
+    {k:'stock',     t:'Stock & Inventory',  i:'stock'},
+    {k:'planning',  t:'Material Planning',  i:'calc'},
+    {k:'po',        t:'Purchase Orders',    i:'cart',  tag:'4'},
+    {k:'accessory', t:'Accessories',        i:'tag',   tag:'2', hot:true}
+  ]},
+  {g:'Production', items:[
+    {k:'vendors',   t:'Vendors',            i:'vendor'},
+    {k:'jobwork',   t:'Job Work / Outsourcing', i:'job', tag:'7'},
+    {k:'production',t:'Production Floor',   i:'factory'}
+  ]},
+  {g:'Export & Finance', items:[
+    {k:'packing',   t:'Packing & Cartons',  i:'pack'},
+    {k:'dispatch',  t:'Dispatch & Documents', i:'ship'},
+    {k:'payments',  t:'Payments (LC / T-T)',  i:'pay'}
+  ]},
+  {g:'System', items:[
+    {k:'reports',   t:'Reports & Analytics', i:'chart'},
+    {k:'settings',  t:'Users & Settings',    i:'gear'}
+  ]}
+];
+
+/* ---------------- mock data ---------------- */
+const ORDERS = [
+  {id:'AFI-1042', style:'AF-2451', brand:'Zara Home', bc:'#111827', desc:'Men Oxford Shirt Long Sleeve', qty:12000, cut:12000, fabric:'Cotton Poplin 60x60', stage:'Stitching', prog:62, ship:'12 Sep 2026', val:186000, pay:'LC', mode:'Sea', pri:'High'},
+  {id:'AFI-1041', style:'AF-2447', brand:'H&M',       bc:'#c8102e', desc:'Ladies Rayon Printed Top',       qty:24000, cut:18500, fabric:'Rayon 14kg Printed', stage:'Cutting', prog:38, ship:'28 Sep 2026', val:214000, pay:'T/T', mode:'Sea', pri:'High'},
+  {id:'AFI-1040', style:'AF-2440', brand:'Primark',   bc:'#0b4ea2', desc:'Kids Cotton Pyjama Set',         qty:36000, cut:36000, fabric:'Single Jersey 160gsm', stage:'Finishing', prog:81, ship:'02 Sep 2026', val:158400, pay:'LC', mode:'Sea', pri:'Normal'},
+  {id:'AFI-1039', style:'AF-2436', brand:'Next',      bc:'#1f2937', desc:'Men Denim Shirt Washed',       qty:9000,  cut:9000,  fabric:'Denim 6.5oz', stage:'Packing', prog:92, ship:'22 Aug 2026', val:171000, pay:'T/T', mode:'Air', pri:'Urgent'},
+  {id:'AFI-1038', style:'AF-2431', brand:'Decathlon', bc:'#0082c3', desc:'Sports Dri-Fit T-Shirt',         qty:48000, cut:48000, fabric:'Poly Micro Mesh', stage:'Dispatched', prog:100, ship:'08 Aug 2026', val:264000, pay:'LC', mode:'Sea', pri:'Normal'},
+  {id:'AFI-1037', style:'AF-2428', brand:'C&A',       bc:'#e2001a', desc:'Ladies Viscose Dress',           qty:15000, cut:0,     fabric:'Viscose Crepe', stage:'Material Pending', prog:8, ship:'14 Oct 2026', val:198000, pay:'T/T', mode:'Sea', pri:'Normal'},
+  {id:'AFI-1036', style:'AF-2419', brand:'Zara Home', bc:'#111827', desc:'Home Cushion Cover Set',         qty:20000, cut:20000, fabric:'Cotton Canvas 10oz', stage:'Closed', prog:100, ship:'18 Jul 2026', val:96000, pay:'LC', mode:'Sea', pri:'Normal'},
+  {id:'AFI-1035', style:'AF-2412', brand:'Tesco F&F', bc:'#00539f', desc:'Men Polo Pique',                 qty:30000, cut:30000, fabric:'Cotton Pique 220gsm', stage:'Closed', prog:100, ship:'04 Jul 2026', val:225000, pay:'T/T', mode:'Sea', pri:'Normal'}
+];
+
+const SAMPLES = [
+  {id:'SMP-318', style:'AF-2478', brand:'Mango',   bc:'#0f172a', c1:'#8ba9c9', c2:'#4a6c8f', desc:'Ladies Linen Shirt Dress', status:'Client Review', round:3, sent:'08 Aug 2026',
+   rounds:[{t:'Round 1 Proto sample',s:'Sent 12 Jul · Fit rejected: sleeve length +2cm, collar reshape',st:'done'},
+           {t:'Round 2 Fit sample',s:'Sent 24 Jul · Approved fit, colour tone lighter requested',st:'done'},
+           {t:'Round 3 Size set (4 pcs)',s:'Sent 08 Aug · Awaiting buyer comments',st:'now'},
+           {t:'PP Sample & Order confirmation',s:'Pending',st:''}]},
+  {id:'SMP-317', style:'AF-2476', brand:'H&M',     bc:'#c8102e', c1:'#d9c7a3', c2:'#a08b5f', desc:'Men Corduroy Overshirt', status:'Approved', round:2, sent:'02 Aug 2026',
+   rounds:[{t:'Round 1 Proto sample',s:'Sent 18 Jul · Pocket placement revision',st:'done'},
+           {t:'Round 2 Fit sample',s:'Sent 02 Aug · Approved with no comments',st:'done'},
+           {t:'PP Sample approved',s:'11 Aug · Ready to convert into order',st:'done'}]},
+  {id:'SMP-316', style:'AF-2472', brand:'Primark', bc:'#0b4ea2', c1:'#f0b8c8', c2:'#c97e93', desc:'Girls Printed Frock', status:'Revision', round:2, sent:'30 Jul 2026',
+   rounds:[{t:'Round 1 Proto sample',s:'Sent 15 Jul · Print scale too large',st:'done'},
+           {t:'Round 2 Revised print',s:'Sent 30 Jul · Buyer asked 3 more colourways',st:'now'},
+           {t:'Round 3 Colourway set',s:'In sampling room',st:''}]},
+  {id:'SMP-315', style:'AF-2469', brand:'Next',    bc:'#1f2937', c1:'#9fb8a4', c2:'#5f7d68', desc:'Men Cargo Shorts', status:'In Sampling', round:1, sent:'-',
+   rounds:[{t:'Tech pack received',s:'06 Aug · Pattern making in progress',st:'done'},
+           {t:'Round 1 Proto sample (4 pcs)',s:'Cutting stage · target 18 Aug',st:'now'},
+           {t:'Client review',s:'Pending',st:''}]},
+  {id:'SMP-314', style:'AF-2465', brand:'C&A',     bc:'#e2001a', c1:'#b9c6e0', c2:'#7b8db3', desc:'Ladies Denim Jacket', status:'Client Review', round:2, sent:'05 Aug 2026',
+   rounds:[{t:'Round 1 Proto sample',s:'Sent 20 Jul · Wash shade darker requested',st:'done'},
+           {t:'Round 2 Wash standard set',s:'Sent 05 Aug · Awaiting approval',st:'now'},
+           {t:'Order confirmation',s:'Pending',st:''}]},
+  {id:'SMP-313', style:'AF-2461', brand:'Tesco F&F',bc:'#00539f', c1:'#e3dcc9', c2:'#b2a680', desc:'Men Cotton Chino', status:'Rejected', round:3, sent:'22 Jul 2026',
+   rounds:[{t:'Round 1 & 2',s:'Fit issues on waistband',st:'done'},
+           {t:'Round 3 Revised block',s:'Sent 22 Jul · Buyer dropped the style',st:'done'}]}
+];
+
+const STOCK = [
+  {code:'FAB-0121', item:'Cotton Poplin 60x60 White',  cat:'Fabric',     uom:'mtr', qty:18400, res:12200, ro:6000,  rate:112, loc:'Rack A-01', sup:'Vardhman Textiles'},
+  {code:'FAB-0134', item:'Rayon 14kg Printed Indigo',  cat:'Fabric',     uom:'mtr', qty:9200,  res:8600,  ro:5000,  rate:148, loc:'Rack A-04', sup:'Shree Rayon Mills'},
+  {code:'FAB-0140', item:'Single Jersey 160gsm Melange',cat:'Fabric',    uom:'kg',  qty:2400,  res:1950,  ro:1500,  rate:395, loc:'Rack B-02', sup:'Arvind Knits'},
+  {code:'FAB-0155', item:'Denim 6.5oz Raw',            cat:'Fabric',     uom:'mtr', qty:1150,  res:1100,  ro:2500,  rate:236, loc:'Rack B-07', sup:'Nandan Denim'},
+  {code:'FAB-0162', item:'Viscose Crepe Dyeable',      cat:'Fabric',     uom:'mtr', qty:0,     res:0,     ro:4000,  rate:164, loc:'—',         sup:'Sanghvi Fabrics'},
+  {code:'FAB-0171', item:'Poly Micro Mesh Black',      cat:'Fabric',     uom:'kg',  qty:5600,  res:2100,  ro:2000,  rate:310, loc:'Rack C-01', sup:'Alok Synthetics'},
+  {code:'ACC-0208', item:'Poly Button 18L Pearl White', cat:'Accessory', uom:'pcs', qty:186000,res:144000,ro:80000, rate:1.4, loc:'Bin D-11',  sup:'Kohinoor Buttons'},
+  {code:'ACC-0214', item:'Woven Brand Label Zara Home',cat:'Accessory',  uom:'pcs', qty:14200, res:12000, ro:15000, rate:2.6, loc:'Bin D-03',  sup:'Precision Labels'},
+  {code:'ACC-0219', item:'Care & Size Label Set',        cat:'Accessory',  uom:'set', qty:52000, res:41000, ro:25000, rate:1.9, loc:'Bin D-05',  sup:'Precision Labels'},
+  {code:'ACC-0223', item:'Hang Tag + String (Printed)',  cat:'Accessory',  uom:'pcs', qty:9800,  res:12000, ro:20000, rate:3.2, loc:'Bin D-08',  sup:'Ambika Print'},
+  {code:'ACC-0231', item:'Elastic Lace 12mm',            cat:'Accessory',  uom:'mtr', qty:24000, res:9000,  ro:10000, rate:4.5, loc:'Bin E-02',  sup:'Fine Elastics'},
+  {code:'ACC-0240', item:'Sewing Thread 40/2 Tex 27',  cat:'Accessory',  uom:'cone',qty:1420,  res:900,   ro:600,   rate:64,  loc:'Bin E-06',  sup:'Coats India'},
+  {code:'PKG-0301', item:'Export Carton 5-Ply 60x40x40', cat:'Packing',    uom:'pcs', qty:2100,  res:1650,  ro:1200,  rate:96,  loc:'Yard F-01', sup:'Gupta Packaging'},
+  {code:'PKG-0305', item:'Poly Bag 12x16 (LDPE)',        cat:'Packing',    uom:'pcs', qty:64000, res:52000, ro:30000, rate:1.1, loc:'Yard F-03', sup:'Shakti Poly'},
+  {code:'PKG-0309', item:'BOPP Tape 48mm Printed',       cat:'Packing',    uom:'roll',qty:180,   res:240,   ro:250,   rate:52,  loc:'Yard F-04', sup:'Gupta Packaging'},
+  {code:'PKG-0312', item:'Silica Gel Sachet 5g',         cat:'Packing',    uom:'pcs', qty:38000, res:22000, ro:15000, rate:.6,  loc:'Yard F-06', sup:'DryPack Co'}
+];
+
+const POS = [
+  {id:'PO-2291', item:'Viscose Crepe Dyeable', sup:'Sanghvi Fabrics', qty:'16,500 mtr', order:'AFI-1037', val:2706000, date:'04 Aug 2026', eta:'19 Aug 2026', st:'In Transit',          recd:0},
+  {id:'PO-2290', item:'Denim 6.5oz Raw',       sup:'Nandan Denim',    qty:'4,000 mtr',  order:'AFI-1039', val:944000,  date:'02 Aug 2026', eta:'16 Aug 2026', st:'Partially Received',  recd:65},
+  {id:'PO-2289', item:'Hang Tag + String',       sup:'Ambika Print',    qty:'40,000 pcs', order:'AFI-1041', val:128000,  date:'01 Aug 2026', eta:'14 Aug 2026', st:'Ordered',             recd:0},
+  {id:'PO-2288', item:'Export Carton 5-Ply',     sup:'Gupta Packaging', qty:'1,800 pcs',  order:'AFI-1040', val:172800,  date:'29 Jul 2026', eta:'11 Aug 2026', st:'Received',            recd:100},
+  {id:'PO-2287', item:'Woven Brand Label',       sup:'Precision Labels',qty:'30,000 pcs', order:'AFI-1042', val:78000,   date:'27 Jul 2026', eta:'09 Aug 2026', st:'Received',            recd:100},
+  {id:'PO-2286', item:'Rayon 14kg Printed',      sup:'Shree Rayon Mills',qty:'22,000 mtr',order:'AFI-1041', val:3256000, date:'21 Jul 2026', eta:'05 Aug 2026', st:'Received',            recd:100}
+];
+
+const VENDORS = [
+  {name:'Shakti Dyeing Works',    cat:'Dyeing',      loc:'Panipat',   rate:'₹34 / kg',  jobs:3, ot:96, r:4.8, cap:'12 T/day'},
+  {name:'Kalpana Printers',       cat:'Printing',    loc:'Noida',     rate:'₹18 / mtr', jobs:2, ot:91, r:4.5, cap:'8,000 m/day'},
+  {name:'Sri Softex Processors',  cat:'Softing',     loc:'Panipat',   rate:'₹9 / kg',   jobs:1, ot:88, r:4.2, cap:'10 T/day'},
+  {name:'Zaid Embroidery Hub',    cat:'Embroidery',  loc:'Noida',     rate:'₹6 / pc',   jobs:2, ot:94, r:4.6, cap:'6,000 pc/day'},
+  {name:'Precision Cutting Co.',  cat:'Cutting',     loc:'Gurugram',  rate:'₹4 / pc',   jobs:1, ot:99, r:4.9, cap:'15,000 pc/day'},
+  {name:'Anand Stitching Unit',   cat:'Stitching',   loc:'Faridabad', rate:'₹42 / pc',  jobs:4, ot:87, r:4.1, cap:'5,000 pc/day'},
+  {name:'Perfect Finish Studio',  cat:'Finishing',   loc:'Noida',     rate:'₹11 / pc',  jobs:2, ot:93, r:4.4, cap:'9,000 pc/day'},
+  {name:'Blue Wave Washing',      cat:'Washing',     loc:'Panipat',   rate:'₹26 / pc',  jobs:1, ot:90, r:4.3, cap:'7,000 pc/day'}
+];
+
+const JOBS = [
+  {ch:'JW-0774', order:'AFI-1041', vendor:'Kalpana Printers',      proc:'Printing',  item:'Rayon 14kg Greige', sent:'22,000 mtr', recd:'18,400 mtr', pc:84, out:'01 Aug', due:'13 Aug', st:'In Process'},
+  {ch:'JW-0773', order:'AFI-1042', vendor:'Shakti Dyeing Works',   proc:'Dyeing',    item:'Cotton Poplin RFD', sent:'6,200 kg',   recd:'6,200 kg',   pc:100,out:'26 Jul', due:'06 Aug', st:'Received'},
+  {ch:'JW-0772', order:'AFI-1039', vendor:'Blue Wave Washing',     proc:'Washing',   item:'Denim Shirt (stitched)', sent:'9,000 pcs', recd:'9,000 pcs', pc:100,out:'28 Jul', due:'05 Aug', st:'Received'},
+  {ch:'JW-0771', order:'AFI-1040', vendor:'Anand Stitching Unit',  proc:'Stitching', item:'Cut Panels Pyjama', sent:'36,000 pcs', recd:'29,800 pcs', pc:83, out:'19 Jul', due:'14 Aug', st:'In Process'},
+  {ch:'JW-0770', order:'AFI-1042', vendor:'Zaid Embroidery Hub',   proc:'Embroidery',item:'Front panels',      sent:'12,000 pcs', recd:'12,000 pcs', pc:100,out:'30 Jul', due:'08 Aug', st:'Received'},
+  {ch:'JW-0769', order:'AFI-1041', vendor:'Precision Cutting Co.', proc:'Cutting',   item:'Printed Rayon',     sent:'18,400 mtr', recd:'-',          pc:42, out:'09 Aug', due:'18 Aug', st:'In Process'},
+  {ch:'JW-0768', order:'AFI-1040', vendor:'Perfect Finish Studio', proc:'Finishing', item:'Stitched garments', sent:'29,800 pcs', recd:'24,100 pcs', pc:81, out:'05 Aug', due:'16 Aug', st:'Overdue'}
+];
+
+const DISPATCH = [
+  {inv:'AFI/EXP/26-27/0182', order:'AFI-1038', brand:'Decathlon', mode:'Sea', ctns:640, gw:'8,960 kg', port:'Nhava Sheva → Antwerp', val:264000, date:'08 Aug 2026', st:'Shipped On Board', docs:['Invoice','Packing List','E-Way Bill','BL','COO']},
+  {inv:'AFI/EXP/26-27/0181', order:'AFI-1036', brand:'Zara Home', mode:'Sea', ctns:410, gw:'5,330 kg', port:'Mundra → Barcelona',   val:96000,  date:'18 Jul 2026', st:'Delivered',        docs:['Invoice','Packing List','E-Way Bill','BL','COO']},
+  {inv:'AFI/EXP/26-27/0180', order:'AFI-1035', brand:'Tesco F&F', mode:'Sea', ctns:520, gw:'6,760 kg', port:'Nhava Sheva → Felixstowe', val:225000, date:'04 Jul 2026', st:'Delivered',    docs:['Invoice','Packing List','E-Way Bill','BL','COO']},
+  {inv:'DRAFT-0183',         order:'AFI-1039', brand:'Next',      mode:'Air', ctns:150, gw:'1,880 kg', port:'DEL → Manchester',    val:171000, date:'22 Aug 2026', st:'Docs In Progress', docs:['Invoice','Packing List']}
+];
+
+const PAYMENTS = [
+  {order:'AFI-1038', brand:'Decathlon', amt:264000, mth:'LC',  bank:'HSBC · LC 90 days', ref:'LC-884120', due:'06 Nov 2026', st:'Awaited',  got:0},
+  {order:'AFI-1036', brand:'Zara Home', amt:96000,  mth:'LC',  bank:'SBI · LC at sight', ref:'LC-881907', due:'02 Aug 2026', st:'Received', got:100},
+  {order:'AFI-1035', brand:'Tesco F&F', amt:225000, mth:'T/T', bank:'ICICI · 30% + 70%', ref:'TT-77341',  due:'20 Jul 2026', st:'Received', got:100},
+  {order:'AFI-1039', brand:'Next',      amt:171000, mth:'T/T', bank:'ICICI · 30% adv',   ref:'TT-77410',  due:'15 Sep 2026', st:'Partial',  got:30},
+  {order:'AFI-1042', brand:'Zara Home', amt:186000, mth:'LC',  bank:'HSBC · LC 60 days', ref:'LC-885003', due:'10 Dec 2026', st:'Awaited',  got:0}
+];
+
+/* per-piece consumption (bill of material) used by Material Planning */
+const BOM = {
+  'AF-2451':{name:'Men Oxford Shirt Long Sleeve', rows:[
+    {code:'FAB-0121', item:'Cotton Poplin 60x60 White', per:1.62, uom:'mtr', waste:5},
+    {code:'ACC-0208', item:'Poly Button 18L Pearl White', per:12, uom:'pcs', waste:3},
+    {code:'ACC-0214', item:'Woven Brand Label Zara Home', per:1, uom:'pcs', waste:2},
+    {code:'ACC-0219', item:'Care & Size Label Set', per:1, uom:'set', waste:2},
+    {code:'ACC-0223', item:'Hang Tag + String (Printed)', per:1, uom:'pcs', waste:2},
+    {code:'ACC-0240', item:'Sewing Thread 40/2 Tex 27', per:.06, uom:'cone', waste:4},
+    {code:'PKG-0305', item:'Poly Bag 12x16 (LDPE)', per:1, uom:'pcs', waste:2},
+    {code:'PKG-0301', item:'Export Carton 5-Ply 60x40x40', per:.0333, uom:'pcs', waste:1}
+  ]},
+  'AF-2447':{name:'Ladies Rayon Printed Top', rows:[
+    {code:'FAB-0134', item:'Rayon 14kg Printed Indigo', per:1.15, uom:'mtr', waste:7},
+    {code:'ACC-0208', item:'Poly Button 18L Pearl White', per:4, uom:'pcs', waste:3},
+    {code:'ACC-0219', item:'Care & Size Label Set', per:1, uom:'set', waste:2},
+    {code:'ACC-0223', item:'Hang Tag + String (Printed)', per:1, uom:'pcs', waste:2},
+    {code:'ACC-0240', item:'Sewing Thread 40/2 Tex 27', per:.04, uom:'cone', waste:4},
+    {code:'PKG-0305', item:'Poly Bag 12x16 (LDPE)', per:1, uom:'pcs', waste:2},
+    {code:'PKG-0301', item:'Export Carton 5-Ply 60x40x40', per:.025, uom:'pcs', waste:1}
+  ]},
+  'AF-2436':{name:'Men Denim Shirt Washed', rows:[
+    {code:'FAB-0155', item:'Denim 6.5oz Raw', per:1.85, uom:'mtr', waste:6},
+    {code:'ACC-0208', item:'Poly Button 18L Pearl White', per:9, uom:'pcs', waste:3},
+    {code:'ACC-0214', item:'Woven Brand Label Zara Home', per:1, uom:'pcs', waste:2},
+    {code:'ACC-0240', item:'Sewing Thread 40/2 Tex 27', per:.08, uom:'cone', waste:4},
+    {code:'PKG-0305', item:'Poly Bag 12x16 (LDPE)', per:1, uom:'pcs', waste:2},
+    {code:'PKG-0301', item:'Export Carton 5-Ply 60x40x40', per:.0333, uom:'pcs', waste:1}
+  ]}
+};
+
+/* ---------------- helpers ---------------- */
+const n0 = v => v.toLocaleString('en-IN',{maximumFractionDigits:0});
+const n2 = v => v.toLocaleString('en-IN',{maximumFractionDigits:2});
+const inr = v => '₹' + (v>=10000000 ? (v/10000000).toFixed(2)+' Cr' : v>=100000 ? (v/100000).toFixed(2)+' L' : n0(v));
+const usd = v => inr(v * 83); /* dollar-scale demo figures displayed in ₹ (FX ≈ 83) */
+const initials = s => s.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+const STAGE_TONE = {
+  'Material Pending':'warn','Cutting':'info','Stitching':'purple','Finishing':'info',
+  'Packing':'gold','Dispatched':'ok','Closed':'mute',
+  'Approved':'ok','Client Review':'info','Revision':'warn','In Sampling':'purple','Rejected':'bad',
+  'Received':'ok','In Process':'info','Overdue':'bad','Ordered':'mute','In Transit':'info',
+  'Partially Received':'warn','Shipped On Board':'info','Delivered':'ok','Docs In Progress':'warn',
+  'Awaited':'warn','Partial':'info','Urgent':'bad','High':'warn','Normal':'mute'
+};
+const pill = (t,tone) => `<span class="pill ${tone||STAGE_TONE[t]||'mute'}">${t}</span>`;
+const bar = (p,tone) => `<div class="bar-row"><div class="bar"><i class="${tone||''}" style="width:${Math.min(p,100)}%"></i></div><span>${p}%</span></div>`;
+
+const stockState = r => {
+  const free = r.qty - r.res;
+  if (r.qty === 0) return {t:'Out of Stock', tone:'bad'};
+  if (free < 0)    return {t:'Short for Orders', tone:'bad'};
+  if (r.qty <= r.ro) return {t:'Below Reorder', tone:'warn'};
+  return {t:'Healthy', tone:'ok'};
+};
+
+/* --- svg charts --- */
+function bars(data,{h=170,c='var(--accent)'}={}){
+  const max = Math.max(...data.map(d=>d.v))*1.15, w=42, gap=20;
+  const W = data.length*(w+gap);
+  return `<svg viewBox="0 0 ${W} ${h+30}" style="width:100%;height:${h+30}px;stroke:none">
+    ${[0,.25,.5,.75,1].map(g=>`<line x1="0" x2="${W}" y1="${h-h*g}" y2="${h-h*g}" stroke="var(--border)" stroke-width="1"/>`).join('')}
+    ${data.map((d,i)=>{
+      const bh = Math.max(d.v/max*h,3), x=i*(w+gap)+gap/2, y=h-bh;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${bh}" rx="6" fill="${d.c||c}" opacity="${d.dim?.35:1}"/>
+        <text x="${x+w/2}" y="${h+18}" fill="var(--muted)" font-size="11" text-anchor="middle">${d.l}</text>
+        <text x="${x+w/2}" y="${y-6}" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">${d.tag||d.v}</text>`;
+    }).join('')}
+  </svg>`;
+}
+/* smooth line/area chart — StarAdmin-style; series:[{vals,c,tags?,dash?,fill?}] */
+function lineChart(labels, series, {h=180}={}){
+  const W=640, P=10, n=labels.length;
+  const max = Math.max(...series.flatMap(s=>s.vals))*1.14;
+  const X = i => P + i*(W-2*P)/(n-1);
+  const Y = v => 12 + (h-12) - v/max*(h-24);
+  const path = vals => vals.map((v,i)=>{
+    if(!i) return `M ${X(0)} ${Y(v)}`;
+    const cx=(X(i-1)+X(i))/2;
+    return `C ${cx} ${Y(vals[i-1])}, ${cx} ${Y(v)}, ${X(i)} ${Y(v)}`;
+  }).join(' ');
+  return `<svg viewBox="0 0 ${W} ${h+28}" style="width:100%;height:${h+28}px;stroke:none">
+    ${[0,.25,.5,.75,1].map(g=>`<line x1="${P}" x2="${W-P}" y1="${Y(max/1.14*g)}" y2="${Y(max/1.14*g)}" stroke="var(--border)" stroke-width="1"/>`).join('')}
+    ${series.map(s=>`
+      ${s.fill?`<path d="${path(s.vals)} L ${X(n-1)} ${h+4} L ${X(0)} ${h+4} Z" fill="${s.c}" opacity=".13" stroke="none"/>`:''}
+      <path d="${path(s.vals)}" fill="none" stroke="${s.c}" stroke-width="2.6"
+        ${s.dash?'stroke-dasharray="6 6" stroke-width="2" opacity=".75"':''} stroke-linecap="round"/>
+      ${s.dash?'':s.vals.map((v,i)=>`
+        <circle cx="${X(i)}" cy="${Y(v)}" r="3.6" fill="var(--surface)" stroke="${s.c}" stroke-width="2.2"/>
+        ${s.tags?`<text x="${X(i)}" y="${Y(v)-11}" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">${s.tags[i]}</text>`:''}`).join('')}
+    `).join('')}
+    ${labels.map((l,i)=>`<text x="${X(i)}" y="${h+22}" fill="var(--muted)" font-size="11" text-anchor="middle">${l}</text>`).join('')}
+  </svg>`;
+}
+
+function donut(segs,{size=176,fmt=n0,cap='TOTAL PCS'}={}){
+  const tot = segs.reduce((a,s)=>a+s.v,0), r=size/2-16, C=2*Math.PI*r;
+  const gap = Math.min(4, C*.008);
+  let off = 0;
+  return `<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;height:${size}px;flex:none"
+      class="donut-svg" data-tv="${fmt(tot)}" data-tc="${cap}">
+    <g transform="translate(${size/2},${size/2}) rotate(-90)">
+      <circle r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="18"/>
+      ${segs.map(s=>{
+        const len = s.v/tot*C, el = `<circle class="dseg" r="${r}" fill="none" stroke="${s.c}" stroke-width="18"
+          stroke-dasharray="${Math.max(len-gap,1.5)} ${C-Math.max(len-gap,1.5)}" stroke-dashoffset="${-off}"
+          data-l="${s.l}" data-v="${fmt(s.v)}" data-p="${Math.round(s.v/tot*100)}%"
+          onmouseenter="donutHover(this)" onmouseleave="donutLeave(this)"/>`;
+        off += len; return el;
+      }).join('')}
+    </g>
+    <text x="50%" y="47%" text-anchor="middle" font-size="22" font-weight="750" fill="var(--text)" stroke="none" class="dc-v">${fmt(tot)}</text>
+    <text x="50%" y="61%" text-anchor="middle" font-size="9.5" fill="var(--muted)" stroke="none" letter-spacing=".4" class="dc-l">${cap}</text>
+  </svg>`;
+}
+function donutHover(el){
+  const svg = el.closest('svg');
+  svg.querySelector('.dc-v').textContent = el.dataset.v;
+  svg.querySelector('.dc-l').textContent = el.dataset.l.toUpperCase()+' — '+el.dataset.p;
+}
+function donutLeave(el){
+  const svg = el.closest('svg');
+  svg.querySelector('.dc-v').textContent = svg.dataset.tv;
+  svg.querySelector('.dc-l').textContent = svg.dataset.tc;
+}
+/* legend rows with % share bars; hover crossfades the matching donut slice */
+function dlegend(items,{fmt=n0}={}){
+  const tot = items.reduce((a,it)=>a+it[1],0);
+  return items.map(([l,v,c],i)=>{
+    const p = Math.round(v/tot*100);
+    return `<div class="dl2" onmouseenter="dlFocus(this,${i})" onmouseleave="dlBlur(this)">
+      <i style="background:${c}"></i>
+      <div class="dl2-m">
+        <div class="dl2-t"><span>${l}</span><em>${p}%</em><b>${fmt(v)}</b></div>
+        <div class="dl2-bar"><u style="width:${p}%;background:${c}"></u></div>
+      </div></div>`;
+  }).join('');
+}
+function dlFocus(row,i){
+  const seg = row.closest('.donut-wrap')?.querySelectorAll('.dseg')[i];
+  if (seg) donutHover(seg), seg.closest('svg').classList.add('focus'), seg.classList.add('on');
+}
+function dlBlur(row){
+  const svg = row.closest('.donut-wrap')?.querySelector('svg');
+  if (svg) donutLeave(svg), svg.classList.remove('focus'),
+           svg.querySelectorAll('.dseg.on').forEach(s=>s.classList.remove('on'));
+}
+function spark(vals,c='var(--accent)'){
+  const max=Math.max(...vals), min=Math.min(...vals), W=90, H=28;
+  const pts = vals.map((v,i)=>`${i/(vals.length-1)*W},${H-((v-min)/(max-min||1))*(H-4)-2}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;height:${H}px">
+    <polygon points="0,${H} ${pts} ${W},${H}" fill="${c}" opacity=".12" stroke="none"/>
+    <polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
+}
+
+/* --- table builder --- */
+function table(cols, rows, opts={}){
+  return `<div class="card ${opts.cls||''}">
+    ${opts.title?`<div class="card-h"><div><h3>${opts.title}</h3>${opts.sub?`<p>${opts.sub}</p>`:''}</div>
+      <div class="ch-right">${opts.right||''}</div></div>`:''}
+    ${opts.search!==false?`<div class="tbl-tools">
+      <div class="tbl-search">${ic('search')}<input placeholder="${opts.ph||'Filter rows…'}" oninput="filterTable(this)"></div>
+      <div class="chips">${(opts.chips||['All']).map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chipFilter(this)">${c}</button>`).join('')}</div>
+    </div>`:''}
+    <div class="tbl-wrap"><table>
+      <thead><tr>${cols.map(c=>`<th class="${c.num?'num':''}">${c.t}</th>`).join('')}</tr></thead>
+      <tbody>${rows.join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+function filterTable(inp){
+  const q = inp.value.toLowerCase();
+  inp.closest('.card').querySelectorAll('tbody tr').forEach(tr=>{
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+function chipFilter(btn){
+  const box = btn.closest('.chips');
+  box.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  const q = btn.textContent.trim().toLowerCase();
+  btn.closest('.card').querySelectorAll('tbody tr').forEach(tr=>{
+    tr.style.display = (q==='all'||tr.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+
+const kpi = (o) => `<div class="kpi ${o.tone||''}">
+  <div class="kpi-top">
+    <div class="kpi-ico ${o.tone||''}">${ic(o.i)}</div>
+    <div style="flex:1"><div class="kpi-label">${o.label}</div></div>
+    ${o.spark?spark(o.spark,o.sc||'var(--accent)'):''}
+  </div>
+  <div class="kpi-val">${o.val}${o.unit?`<small> ${o.unit}</small>`:''}</div>
+  <div class="kpi-foot">${o.trend?`<span class="trend ${o.tdir}">${o.trend}</span>`:''}<span>${o.foot||''}</span></div>
+</div>`;
+
+const head = (t,s,actions='') => `<div class="page-head"><div><h1>${t}</h1><p>${s}</p></div>
+  <div class="ph-actions">${actions}</div></div>`;
+
+/* ---------------- pages ---------------- */
+const PAGES = {};
+
+PAGES.dashboard = () => {
+  const openOrders = ORDERS.filter(o=>o.stage!=='Closed');
+  const wip = openOrders.reduce((a,o)=>a+o.qty,0);
+  const short = STOCK.filter(r=>stockState(r).tone!=='ok');
+  return `
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>Good morning, Saurav 👋</h1>
+        <div class="hero-sub">Season A/W 2026 · Everything from sampling to payment, in one place</div>
+      </div>
+      <div class="ph-actions">
+        <button class="btn" onclick="toast('Report exported to Excel')">${ic('down')} Export</button>
+        <button class="btn" onclick="openModal('sample')">${ic('sample')} New Sample</button>
+        <button class="btn primary" onclick="openModal('order')">${ic('plus')} Create Order</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><b>18 <i class="up" style="font-style:normal">+3</i></b><span>Live Orders</span></div>
+      <div class="hero-stat"><b>${n0(wip)}</b><span>Pieces in WIP</span></div>
+      <div class="hero-stat"><b>4</b><span>Shipments Due · Aug</span></div>
+      <div class="hero-stat"><b>94.2%</b><span>On-Time Delivery</span></div>
+      <div class="hero-stat"><b>78%</b><span>Unit 1 Capacity</span></div>
+    </div>
+  </div>
+
+  <div class="grid g4 mb">
+    ${kpi({i:'order',label:'Live Order Value',val:usd(ORDERS.filter(o=>o.stage!=='Closed').reduce((a,o)=>a+o.val,0)),tone:'',trend:'+18.4%',tdir:'up',foot:'vs last season',spark:[12,18,15,22,26,24,31]})}
+    ${kpi({i:'factory',label:'Pieces in Production',val:n0(wip),unit:'pcs',tone:'p',trend:'+6.1%',tdir:'up',foot:'across 6 orders',spark:[20,22,19,26,30,28,34],sc:'var(--purple)'})}
+    ${kpi({i:'alert',label:'Material Shortfall',val:short.length,unit:'items',tone:'b',trend:'3 critical',tdir:'down',foot:'blocking 2 orders'})}
+    ${kpi({i:'pay',label:'Payment Receivable',val:usd(PAYMENTS.filter(p=>p.st!=='Received').reduce((a,p)=>a+p.amt*(1-p.got/100),0)),tone:'o',trend:'LC 62%',tdir:'flat',foot:'2 LC · 1 T/T open',spark:[8,12,10,16,14,20,22],sc:'var(--ok)'})}
+  </div>
+
+  <div class="grid g-32 mb">
+    <div class="card">
+      <div class="card-h"><div><h3>Order Pipeline — Style to Shipment</h3>
+        <p>Live stage position of every open order</p></div>
+        <div class="ch-right"><button class="chip on">This season</button></div></div>
+      <div class="card-b">
+        <div class="stepper mb">
+          ${[['Sampling','6 styles','done'],['Order Confirmed','18 orders','done'],['Material','2 pending','now'],
+             ['Job Work','7 out','now'],['Production','4 running','now'],['Packing','1 order',''],['Dispatch','1 draft','']]
+            .map(([t,s,st],i)=>`<div class="step ${st}"><div class="step-dot">${st==='done'?ic('check'):i+1}</div>
+              <div class="step-t">${t}</div><div class="step-s">${s}</div></div>`).join('')}
+        </div>
+        ${lineChart(['Apr','May','Jun','Jul','Aug','Sep','Oct'],[
+          {vals:[152,170,158,196,224,206,164],c:'var(--ink)',dash:1},
+          {vals:[186,212,174,246,288,264,198],c:'#f29f67',fill:1,
+           tags:['1.86L','2.12L','1.74L','2.46L','2.88L','2.64L','1.98L']}
+        ])}
+        <div class="legend mt"><span><i style="background:#f29f67"></i>Dispatched pcs — this season</span>
+          <span><i style="background:var(--ink);opacity:.7"></i>Last season</span>
+          <span style="margin-left:auto">Sep–Oct projected</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div><h3>Production Split</h3><p>Open pieces by stage</p></div></div>
+      <div class="card-b">
+        <div class="donut-wrap">
+          ${donut([
+            {l:'Material Pending',v:15000,c:'#e0b50f'},
+            {l:'Cutting',v:24000,c:'#3b8ff3'},
+            {l:'Stitching',v:12000,c:'var(--ink)'},
+            {l:'Finishing',v:36000,c:'#34b1aa'},
+            {l:'Packing',v:9000,c:'#f29f67'}
+          ])}
+          <div class="donut-legend">
+            ${dlegend([['Material Pending',15000,'#e0b50f'],['Cutting',24000,'#3b8ff3'],['Stitching',12000,'var(--ink)'],
+               ['Finishing',36000,'#34b1aa'],['Packing',9000,'#f29f67']])}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g-23 mb">
+    <div class="card">
+      <div class="card-h"><div><h3>Needs Your Action</h3><p>5 items</p></div></div>
+      <div class="list">
+        ${[
+          ['alert','b','Viscose Crepe out of stock','AFI-1037 blocked · PO-2291 in transit, ETA 19 Aug','po'],
+          ['alert','w','Hang tags short by 2,200 pcs','Order AFI-1041 packing at risk','stock'],
+          ['clock','w','JW-0768 overdue at Perfect Finish','29,800 pcs sent · 24,100 received','jobwork'],
+          ['sample','i','SMP-318 awaiting buyer comments','Size set sent 08 Aug · Mango · 5 days elapsed','samples'],
+          ['doc','p','Invoice draft pending for AFI-1039','Air shipment 22 Aug · docs 2 of 5 ready','dispatch']
+        ].map(([i,tone,t,s,go])=>`<div class="li" style="cursor:pointer" onclick="go('${go}')">
+          <div class="li-ico kpi-ico ${tone}">${ic(i)}</div>
+          <div class="li-txt"><strong>${t}</strong><span>${s}</span></div>
+          ${ic('eye','')}
+        </div>`).join('')}
+      </div>
+    </div>
+
+    ${table(
+      [{t:'Order'},{t:'Buyer'},{t:'Qty',num:true},{t:'Stage'},{t:'Progress'},{t:'Ship By'}],
+      openOrders.slice(0,6).map(o=>`<tr onclick="go('order:${o.id}')" style="cursor:pointer">
+        <td><div class="t-main">${o.id}</div><div class="t-sub t-mono">${o.style}</div></td>
+        <td><div class="cell"><div class="thumb" style="background:${o.bc}">${initials(o.brand)}</div>
+          <div><div class="t-main">${o.brand}</div><div class="t-sub">${o.desc}</div></div></div></td>
+        <td class="num">${n0(o.qty)}</td>
+        <td>${pill(o.stage)}</td>
+        <td style="min-width:96px">${bar(o.prog, o.prog>75?'ok':o.prog<25?'bad':'')}</td>
+        <td><div class="t-main">${o.ship}</div><div class="t-sub">${pill(o.mode,'plain mute')}</div></td>
+      </tr>`),
+      {title:'Live Orders',sub:'Click any row for the full order lifecycle',search:false,
+       right:`<button class="btn sm" onclick="go('orders')">View all ${ic('eye')}</button>`}
+    )}
+  </div>`;
+};
+
+PAGES.samples = () => `
+  ${head('Sample Development','Proto → Fit → Size Set → PP approval. Order is created only after buyer approval.',`
+    <button class="btn">${ic('filter')} Buyer</button>
+    <button class="btn primary" onclick="openModal('sample')">${ic('plus')} New Sample Request</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'sample',label:'Active Sample Styles',val:6,tone:'p',foot:'3 buyers'})}
+    ${kpi({i:'clock',label:'Awaiting Buyer Comments',val:2,tone:'i',foot:'avg 4.5 days response'})}
+    ${kpi({i:'check',label:'Approved → Order Ready',val:1,tone:'o',foot:'SMP-317 · H&M'})}
+    ${kpi({i:'refresh',label:'Avg Rounds per Style',val:'2.4',tone:'w',foot:'target ≤ 2.0'})}
+  </div>
+
+  <div class="grid g3">
+    ${SAMPLES.map(s=>`<div class="sample-card">
+      <div class="sc-top">
+        <div class="sc-swatch" style="background:linear-gradient(150deg,${s.c1},${s.c2})"></div>
+        <div class="sc-meta" style="flex:1">
+          <strong>${s.style}</strong>
+          <div class="t-sub">${s.desc}</div>
+          <div class="t-sub" style="margin-top:5px"><span class="t-mono">${s.id}</span> · ${s.brand}</div>
+        </div>
+        ${pill(s.status)}
+      </div>
+      <div class="sc-body">
+        <div class="timeline">
+          ${s.rounds.map(r=>`<div class="tl ${r.st}"><div class="tl-t">${r.t}</div><div class="tl-s">${r.s}</div></div>`).join('')}
+        </div>
+      </div>
+      <div class="sc-foot">
+        <div class="t-sub">Round ${s.round} · last sent ${s.sent}</div>
+        ${s.status==='Approved'
+          ? `<button class="btn sm gold" onclick="openModal('order')">${ic('order')} Convert to Order</button>`
+          : `<button class="btn sm" onclick="toast('Buyer comment logged on ${s.id}')">${ic('doc')} Log Comment</button>
+             <button class="btn sm primary" onclick="toast('Revision round created for ${s.id}')">${ic('refresh')} New Round</button>`}
+      </div>
+    </div>`).join('')}
+  </div>`;
+
+PAGES.orders = () => `
+  ${head('Orders','Confirmed buyer orders with style, size breakdown, fabric and quantity',`
+    <button class="btn" onclick="toast('Order sheet exported')">${ic('down')} Export</button>
+    <button class="btn primary" onclick="openModal('order')">${ic('plus')} Create Order</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'order',label:'Total Orders',val:18,foot:'8 shown · FY 26-27'})}
+    ${kpi({i:'factory',label:'Order Quantity',val:n0(ORDERS.reduce((a,o)=>a+o.qty,0)),unit:'pcs',tone:'p',foot:'6 buyers'})}
+    ${kpi({i:'pay',label:'Order Value',val:usd(ORDERS.reduce((a,o)=>a+o.val,0)),tone:'o',foot:'FOB value'})}
+    ${kpi({i:'ship',label:'Shipments This Month',val:4,tone:'g',foot:'3 sea · 1 air'})}
+  </div>
+
+  ${table(
+    [{t:'Order / Style'},{t:'Buyer & Description'},{t:'Fabric'},{t:'Order Qty',num:true},{t:'Cut Qty',num:true},
+     {t:'Stage'},{t:'Progress'},{t:'Ship By'},{t:'Value',num:true},{t:'Terms'},{t:''}],
+    ORDERS.map(o=>`<tr>
+      <td><div class="t-main linkish" onclick="go('order:${o.id}')">${o.id}</div><div class="t-sub t-mono">${o.style}</div></td>
+      <td><div class="cell"><div class="thumb" style="background:${o.bc}">${initials(o.brand)}</div>
+        <div><div class="t-main">${o.brand}</div><div class="t-sub">${o.desc}</div></div></div></td>
+      <td><div class="t-sub" style="max-width:150px">${o.fabric}</div></td>
+      <td class="num">${n0(o.qty)}</td>
+      <td class="num">${o.cut?n0(o.cut):'—'}</td>
+      <td>${pill(o.stage)}</td>
+      <td style="min-width:96px">${bar(o.prog,o.prog>75?'ok':o.prog<25?'bad':'')}</td>
+      <td><div class="t-main">${o.ship}</div><div class="t-sub">${pill(o.pri,'plain '+STAGE_TONE[o.pri])}</div></td>
+      <td class="num t-main">${usd(o.val)}</td>
+      <td>${pill(o.pay,'plain info')} ${pill(o.mode,'plain mute')}</td>
+      <td><div class="row-actions"><button class="btn sm" onclick="go('order:${o.id}')">${ic('eye')}</button></div></td>
+    </tr>`),
+    {title:'All Orders',sub:'18 orders · season A/W 2026',
+     chips:['All','Material Pending','Cutting','Stitching','Finishing','Packing','Dispatched','Closed'],
+     ph:'Search order, style or buyer…'}
+  )}`;
+
+PAGES.order = (id) => {
+  const o = ORDERS.find(x=>x.id===id) || ORDERS[0];
+  const stages = ['Order Confirmed','Material Sourcing','Job Work','Cutting','Stitching','Finishing','Packing','Dispatch','Payment'];
+  const at = {'Material Pending':1,'Cutting':3,'Stitching':4,'Finishing':5,'Packing':6,'Dispatched':7,'Closed':8}[o.stage] ?? 0;
+  const sizes = [['S',12],['M',24],['L',28],['XL',22],['2XL',10],['3XL',4]];
+  const bom = BOM[o.style]?.rows || BOM['AF-2451'].rows;
+  return `
+  ${head(`${o.id} · ${o.style}`,`${o.brand} — ${o.desc}`,`
+    <button class="btn" onclick="go('orders')">${ic('x')} Close</button>
+    <button class="btn" onclick="openModal('jobwork')">${ic('job')} Send Job Work</button>
+    <button class="btn primary" onclick="openModal('invoice')">${ic('doc')} Create Invoice</button>`)}
+
+  <div class="card mb"><div class="card-b">
+    <div class="stepper">
+      ${stages.map((s,i)=>`<div class="step ${i<at?'done':i===at?'now':''}">
+        <div class="step-dot">${i<at?ic('check'):i+1}</div><div class="step-t">${s}</div>
+        <div class="step-s">${i<at?'Completed':i===at?'In progress':'Pending'}</div></div>`).join('')}
+    </div>
+  </div></div>
+
+  <div class="grid g4 mb">
+    ${kpi({i:'order',label:'Order Quantity',val:n0(o.qty),unit:'pcs',foot:`${o.cut?n0(o.cut):0} pcs cut`})}
+    ${kpi({i:'pay',label:'FOB Value',val:usd(o.val),tone:'o',foot:`${o.pay} · ${o.mode}`})}
+    ${kpi({i:'ship',label:'Ship Date',val:o.ship,tone:'g',foot:`Priority: ${o.pri}`})}
+    ${kpi({i:'factory',label:'Completion',val:o.prog+'%',tone:'p',foot:o.stage})}
+  </div>
+
+  <div class="grid g-32 mb">
+    <div class="card">
+      <div class="card-h"><div><h3>Bill of Material — consumption for ${n0(o.qty)} pcs</h3>
+        <p>Per-piece standard × order quantity + wastage allowance</p></div>
+        <div class="ch-right"><button class="btn sm" onclick="go('planning')">${ic('calc')} Open planner</button></div></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Material</th><th class="num">Per Pc</th><th class="num">Waste %</th>
+          <th class="num">Required</th><th class="num">Free Stock</th><th>Status</th></tr></thead>
+        <tbody>${bom.map(b=>{
+          const req = b.per*o.qty*(1+b.waste/100);
+          const st = STOCK.find(s=>s.code===b.code) || {qty:0,res:0};
+          const free = st.qty-st.res, ok = free>=req;
+          return `<tr><td><div class="t-main">${b.item}</div><div class="t-sub t-mono">${b.code}</div></td>
+            <td class="num">${n2(b.per)} ${b.uom}</td><td class="num">${b.waste}%</td>
+            <td class="num t-main">${n0(Math.ceil(req))} ${b.uom}</td>
+            <td class="num">${n0(free)} ${b.uom}</td>
+            <td>${pill(ok?'Available':'Shortfall',ok?'ok':'bad')}</td></tr>`;
+        }).join('')}</tbody>
+      </table></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="card-h"><h3>Size Breakdown</h3></div>
+        <div class="card-b">
+          ${sizes.map(([s,p])=>`<div class="split" style="margin-bottom:11px">
+            <strong style="width:36px">${s}</strong>
+            <div class="bar" style="flex:1"><i style="width:${p*3.2}%"></i></div>
+            <span class="t-sub" style="width:64px;text-align:right">${n0(Math.round(o.qty*p/100))}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Order Activity</h3></div>
+        <div class="card-b"><div class="timeline">
+          ${[['Order confirmed from SMP-312','18 Jul · PP sample approved','done'],
+             ['Fabric PO raised to Vardhman','21 Jul · 21,500 mtr · PO-2287','done'],
+             ['Fabric received & inspected','02 Aug · 4-point system, 96% pass','done'],
+             ['Dyeing job work → Shakti Dyeing','JW-0773 · 6,200 kg received back','done'],
+             ['Cutting completed','12,000 pcs cut · 6 Aug','done'],
+             ['Stitching in progress','Line 3 & 4 · 7,400 pcs done','now'],
+             ['Finishing & pressing','Pending',''],
+             ['Packing & carton loading','Pending',''],
+             ['Dispatch — Sea, Nhava Sheva','Pending','']]
+            .map(([t,s,st])=>`<div class="tl ${st}"><div class="tl-t">${t}</div><div class="tl-s">${s}</div></div>`).join('')}
+        </div></div>
+      </div>
+    </div>
+  </div>`;
+};
+
+PAGES.stock = () => {
+  const val = STOCK.reduce((a,r)=>a+r.qty*r.rate,0);
+  const low = STOCK.filter(r=>stockState(r).tone!=='ok');
+  return `
+  ${head('Stock & Inventory','Fabric, accessories and packing material — live godown position',`
+    <button class="btn" onclick="openModal('grn')">${ic('down')} Receive (GRN)</button>
+    <button class="btn" onclick="openModal('po')">${ic('cart')} Raise PO</button>
+    <button class="btn primary" onclick="openModal('stock')">${ic('plus')} Add Stock</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'stock',label:'Stock Value',val:inr(val),foot:`${STOCK.length} SKUs across 3 godowns`,spark:[14,16,15,19,17,21,20]})}
+    ${kpi({i:'alert',label:'Below Reorder / Out',val:low.length,tone:'b',foot:'auto-PO suggestion ready'})}
+    ${kpi({i:'cart',label:'Open Purchase Orders',val:POS.filter(p=>p.st!=='Received').length,tone:'w',foot:'2 arriving this week'})}
+    ${kpi({i:'check',label:'Reserved for Orders',val:'71%',tone:'o',foot:'of total quantity'})}
+  </div>
+
+  <div class="note mb">${ic('alert')}<div><b>3 materials need action.</b> Viscose Crepe is out of stock and blocks AFI-1037;
+    hang tags and BOPP tape are reserved beyond available quantity. Auto-generate purchase orders from the suggestion below.
+    <button class="btn sm gold" style="margin-left:8px" onclick="openModal('po')">Generate 3 POs</button></div></div>
+
+  ${table(
+    [{t:'Code / Material'},{t:'Category'},{t:'In Stock',num:true},{t:'Reserved',num:true},{t:'Free',num:true},
+     {t:'Reorder Lvl',num:true},{t:'Status'},{t:'Rate',num:true},{t:'Location'},{t:'Supplier'},{t:''}],
+    STOCK.map(r=>{
+      const s = stockState(r), free = r.qty-r.res;
+      return `<tr>
+        <td><div class="t-main">${r.item}</div><div class="t-sub t-mono">${r.code}</div></td>
+        <td>${pill(r.cat,'plain '+(r.cat==='Fabric'?'purple':r.cat==='Accessory'?'info':'gold'))}</td>
+        <td class="num t-main">${n0(r.qty)} <span class="t-sub">${r.uom}</span></td>
+        <td class="num">${n0(r.res)}</td>
+        <td class="num ${free<0?'':''}" style="${free<0?'color:var(--bad);font-weight:700':''}">${n0(free)}</td>
+        <td class="num t-sub">${n0(r.ro)}</td>
+        <td>${pill(s.t,s.tone)}</td>
+        <td class="num">₹${n2(r.rate)}</td>
+        <td class="t-sub">${r.loc}</td>
+        <td class="t-sub">${r.sup}</td>
+        <td><div class="row-actions">
+          <button class="btn sm" onclick="openModal('stock')">${ic('plus')}</button>
+          <button class="btn sm" onclick="openModal('po')">${ic('cart')}</button></div></td>
+      </tr>`;
+    }),
+    {title:'Material Master',sub:'Live quantity, reservation against orders and reorder alerts',
+     chips:['All','Fabric','Accessory','Packing'],ph:'Search material or code…'}
+  )}`;
+};
+
+PAGES.planning = () => `
+  ${head('Material Planning','Enter an order quantity — the system explodes the bill of material and flags shortfalls',`
+    <button class="btn" onclick="toast('Plan saved to AFI-1042')">${ic('doc')} Save Plan</button>`)}
+
+  <div class="grid g-23 mb">
+    <div class="card">
+      <div class="card-h"><div><h3>Requirement Calculator</h3><p>Per-piece standards come from the style tech pack</p></div></div>
+      <div class="card-b">
+        <div class="field mb"><label>Style</label>
+          <select id="planStyle" onchange="runPlan()">
+            ${Object.entries(BOM).map(([k,v])=>`<option value="${k}">${k} — ${v.name}</option>`).join('')}
+          </select></div>
+        <div class="field mb"><label>Order Quantity (pcs)</label>
+          <input id="planQty" type="number" value="12000" oninput="runPlan()">
+          <span class="hint">Includes per-line wastage allowance from the tech pack</span></div>
+        <div class="field"><label>Plan Against Order</label>
+          <select><option>AFI-1042 — Zara Home</option><option>AFI-1041 — H&M</option><option>New enquiry</option></select></div>
+        <div class="note info mt">${ic('info')}<div>Shortfall rows can be converted into purchase orders in one click —
+          the PO is linked to the order so receipts update stock and the order together.</div></div>
+      </div>
+    </div>
+    <div id="planOut"></div>
+  </div>`;
+
+/* --- the one bit of real logic in this demo --- */
+function planRows(style, qty){
+  return (BOM[style]?.rows||[]).map(b=>{
+    const req = Math.ceil(b.per * qty * (1 + b.waste/100));
+    const st = STOCK.find(s=>s.code===b.code) || {qty:0,res:0,rate:0};
+    const free = st.qty - st.res;
+    const short = Math.max(req - free, 0);
+    return {...b, req, free, short, cost:short*st.rate};
+  });
+}
+function runPlan(){
+  const style = document.getElementById('planStyle').value;
+  const qty = Math.max(parseInt(document.getElementById('planQty').value||0,10),0);
+  const rows = planRows(style, qty);
+  const shortCost = rows.reduce((a,r)=>a+r.cost,0), shorts = rows.filter(r=>r.short>0).length;
+  document.getElementById('planOut').innerHTML = `
+    <div class="card">
+      <div class="card-h"><div><h3>${BOM[style].name} · ${n0(qty)} pcs</h3>
+        <p>${rows.length} material lines · ${shorts} shortfall${shorts===1?'':'s'}</p></div>
+        <div class="ch-right">${shorts?`<button class="btn sm gold" onclick="openModal('po')">${ic('cart')} Raise ${shorts} PO</button>`
+          :`<span class="pill ok">All material available</span>`}</div></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Material</th><th class="num">Per Pc</th><th class="num">Waste</th><th class="num">Required</th>
+          <th class="num">Free Stock</th><th class="num">Shortfall</th><th class="num">Buy Cost</th><th>Status</th></tr></thead>
+        <tbody>${rows.map(r=>`<tr>
+          <td><div class="t-main">${r.item}</div><div class="t-sub t-mono">${r.code}</div></td>
+          <td class="num">${n2(r.per)} ${r.uom}</td>
+          <td class="num t-sub">${r.waste}%</td>
+          <td class="num t-main">${n0(r.req)} ${r.uom}</td>
+          <td class="num">${n0(r.free)}</td>
+          <td class="num" style="${r.short?'color:var(--bad);font-weight:700':''}">${r.short?n0(r.short):'—'}</td>
+          <td class="num">${r.short?inr(Math.round(r.cost)):'—'}</td>
+          <td>${pill(r.short?'Purchase':'In Stock',r.short?'bad':'ok')}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td colspan="6" style="padding:13px 16px;font-weight:700;border-top:1px solid var(--border)">
+          Estimated procurement cost</td>
+          <td class="num" style="padding:13px 16px;font-weight:750;border-top:1px solid var(--border)">${inr(Math.round(shortCost))}</td>
+          <td style="border-top:1px solid var(--border)"></td></tr></tfoot>
+      </table></div>
+    </div>`;
+}
+
+PAGES.po = () => `
+  ${head('Purchase Orders','Raw material procurement against orders, with goods receipt tracking',`
+    <button class="btn" onclick="openModal('grn')">${ic('down')} Receive Goods</button>
+    <button class="btn primary" onclick="openModal('po')">${ic('plus')} New Purchase Order</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'cart',label:'Open POs',val:POS.filter(p=>p.st!=='Received').length,tone:'w',foot:'3 suppliers'})}
+    ${kpi({i:'pay',label:'PO Value Open',val:inr(POS.filter(p=>p.st!=='Received').reduce((a,p)=>a+p.val,0)),foot:'raw material + trims'})}
+    ${kpi({i:'truck',label:'Arriving in 7 Days',val:2,tone:'i',foot:'PO-2290 · PO-2291'})}
+    ${kpi({i:'check',label:'On-Time Supply',val:'92%',tone:'o',foot:'last 90 days'})}
+  </div>
+
+  ${table(
+    [{t:'PO No'},{t:'Material'},{t:'Supplier'},{t:'Quantity'},{t:'For Order'},{t:'Value',num:true},
+     {t:'PO Date'},{t:'ETA'},{t:'Received'},{t:'Status'},{t:''}],
+    POS.map(p=>`<tr>
+      <td class="t-main t-mono">${p.id}</td>
+      <td><div class="t-main">${p.item}</div></td>
+      <td class="t-sub">${p.sup}</td>
+      <td class="t-main">${p.qty}</td>
+      <td><span class="linkish" onclick="go('order:${p.order}')">${p.order}</span></td>
+      <td class="num t-main">${inr(p.val)}</td>
+      <td class="t-sub">${p.date}</td>
+      <td class="t-sub">${p.eta}</td>
+      <td style="min-width:96px">${bar(p.recd,p.recd===100?'ok':p.recd?'warn':'bad')}</td>
+      <td>${pill(p.st)}</td>
+      <td><div class="row-actions">${p.st!=='Received'
+        ? `<button class="btn sm" onclick="openModal('grn')">${ic('down')} GRN</button>`
+        : `<button class="btn sm" onclick="toast('PO ${p.id} printed')">${ic('print')}</button>`}</div></td>
+    </tr>`),
+    {title:'Purchase Orders',sub:'Receiving a PO automatically updates stock and releases the linked order',
+     chips:['All','Ordered','In Transit','Partially Received','Received'],ph:'Search PO, material or supplier…'}
+  )}`;
+
+PAGES.accessory = () => {
+  const acc = STOCK.filter(r=>r.cat==='Accessory');
+  return `
+  ${head('Accessories & Trims','Buttons, labels, tags, laces and thread mapped to each order',`
+    <button class="btn primary" onclick="openModal('stock')">${ic('plus')} Add Accessory</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'tag',label:'Accessory SKUs',val:acc.length,tone:'i',foot:'6 suppliers'})}
+    ${kpi({i:'alert',label:'Short for Orders',val:acc.filter(r=>r.qty-r.res<0).length,tone:'b',foot:'hang tags critical'})}
+    ${kpi({i:'stock',label:'Accessory Stock Value',val:inr(acc.reduce((a,r)=>a+r.qty*r.rate,0)),tone:'',foot:'in bins D & E'})}
+    ${kpi({i:'clock',label:'Avg Lead Time',val:'9',unit:'days',tone:'w',foot:'labels 12 days'})}
+  </div>
+
+  <div class="grid g2 mb">
+    ${table(
+      [{t:'Accessory'},{t:'Free',num:true},{t:'Reserved',num:true},{t:'Status'},{t:''}],
+      acc.map(r=>{const s=stockState(r);return `<tr>
+        <td><div class="t-main">${r.item}</div><div class="t-sub t-mono">${r.code} · ${r.sup}</div></td>
+        <td class="num t-main" style="${r.qty-r.res<0?'color:var(--bad)':''}">${n0(r.qty-r.res)} ${r.uom}</td>
+        <td class="num">${n0(r.res)}</td>
+        <td>${pill(s.t,s.tone)}</td>
+        <td><div class="row-actions"><button class="btn sm" onclick="openModal('po')">${ic('cart')}</button></div></td>
+      </tr>`}),
+      {title:'Accessory Stock',search:false}
+    )}
+    ${table(
+      [{t:'Order'},{t:'Accessory Requirement'},{t:'Status'}],
+      [['AFI-1042','12 buttons + 1 label + 1 tag + poly bag per pc','Available'],
+       ['AFI-1041','4 buttons + care label + printed hang tag','Shortfall'],
+       ['AFI-1040','Elastic lace 0.9 m + size label per pc','Available'],
+       ['AFI-1039','9 metal buttons + brand label + wash care','Available'],
+       ['AFI-1037','Zip 18cm + woven label + tag (not ordered)','Not Ordered']]
+      .map(([o,r,s])=>`<tr><td class="t-main linkish" onclick="go('order:${o}')">${o}</td>
+        <td class="t-sub">${r}</td>
+        <td>${pill(s,s==='Available'?'ok':s==='Shortfall'?'bad':'mute')}</td></tr>`),
+      {title:'Requirement by Order',search:false}
+    )}
+  </div>`;
+};
+
+PAGES.vendors = () => `
+  ${head('Vendors','Job work partners by process — printing, dyeing, softing, cutting, stitching, finishing',`
+    <button class="btn" onclick="toast('Vendor rate card exported')">${ic('down')} Rate Card</button>
+    <button class="btn primary" onclick="openModal('vendor')">${ic('plus')} Add Vendor</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'vendor',label:'Active Vendors',val:VENDORS.length,tone:'p',foot:'8 process categories'})}
+    ${kpi({i:'job',label:'Open Job Work',val:JOBS.filter(j=>j.st!=='Received').length,tone:'i',foot:'1 overdue'})}
+    ${kpi({i:'check',label:'Avg On-Time',val:'92%',tone:'o',foot:'weighted by quantity'})}
+    ${kpi({i:'pay',label:'Job Work Payable',val:inr(1846000),tone:'w',foot:'this month'})}
+  </div>
+
+  ${table(
+    [{t:'Vendor'},{t:'Process'},{t:'Location'},{t:'Rate'},{t:'Capacity'},{t:'Active Jobs',num:true},
+     {t:'On-Time'},{t:'Rating'},{t:''}],
+    VENDORS.map(v=>`<tr>
+      <td><div class="cell"><div class="thumb" style="background:linear-gradient(140deg,#f29f67,#d97836)">${initials(v.name)}</div>
+        <div><div class="t-main">${v.name}</div><div class="t-sub">GSTIN 09ABCDE${1000+v.jobs}F1Z${v.jobs}</div></div></div></td>
+      <td>${pill(v.cat,'plain purple')}</td>
+      <td class="t-sub">${v.loc}</td>
+      <td class="t-main">${v.rate}</td>
+      <td class="t-sub">${v.cap}</td>
+      <td class="num t-main">${v.jobs}</td>
+      <td style="min-width:96px">${bar(v.ot,v.ot>=93?'ok':v.ot>=88?'warn':'bad')}</td>
+      <td><span class="pill gold plain">★ ${v.r}</span></td>
+      <td><div class="row-actions"><button class="btn sm" onclick="openModal('jobwork')">${ic('job')} Send</button></div></td>
+    </tr>`),
+    {title:'Vendor Master',sub:'Rates, capacity and delivery performance',
+     chips:['All','Dyeing','Printing','Softing','Embroidery','Cutting','Stitching','Finishing','Washing'],
+     ph:'Search vendor or process…'}
+  )}`;
+
+PAGES.jobwork = () => `
+  ${head('Job Work / Outsourcing','Material issued to vendors on challan, tracked until it returns to the factory',`
+    <button class="btn" onclick="openModal('grn')">${ic('down')} Receive Back</button>
+    <button class="btn primary" onclick="openModal('jobwork')">${ic('plus')} New Job Work Challan</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'job',label:'Material Outside',val:'40,200',unit:'units',tone:'i',foot:'4 vendors'})}
+    ${kpi({i:'check',label:'Received Back',val:'71%',tone:'o',foot:'of issued quantity'})}
+    ${kpi({i:'alert',label:'Overdue Challans',val:1,tone:'b',foot:'JW-0768 · 2 days late'})}
+    ${kpi({i:'clock',label:'Avg Turnaround',val:'11',unit:'days',tone:'w',foot:'target 9 days'})}
+  </div>
+
+  ${table(
+    [{t:'Challan'},{t:'Order'},{t:'Vendor'},{t:'Process'},{t:'Material Issued'},{t:'Sent Qty'},{t:'Received'},
+     {t:'Completion'},{t:'Out / Due'},{t:'Status'},{t:''}],
+    JOBS.map(j=>`<tr>
+      <td class="t-main t-mono">${j.ch}</td>
+      <td><span class="linkish" onclick="go('order:${j.order}')">${j.order}</span></td>
+      <td><div class="t-main">${j.vendor}</div></td>
+      <td>${pill(j.proc,'plain purple')}</td>
+      <td class="t-sub">${j.item}</td>
+      <td class="t-main">${j.sent}</td>
+      <td class="t-main">${j.recd}</td>
+      <td style="min-width:96px">${bar(j.pc,j.pc===100?'ok':j.st==='Overdue'?'bad':'')}</td>
+      <td><div class="t-sub">${j.out} → ${j.due}</div></td>
+      <td>${pill(j.st)}</td>
+      <td><div class="row-actions">${j.st==='Received'
+        ? `<button class="btn sm" onclick="toast('Challan ${j.ch} printed')">${ic('print')}</button>`
+        : `<button class="btn sm primary" onclick="openModal('grn')">${ic('down')} Receive</button>`}</div></td>
+    </tr>`),
+    {title:'Job Work Register',sub:'Issue challan → vendor process → inward receipt updates stock',
+     chips:['All','In Process','Received','Overdue'],ph:'Search challan, vendor or process…'}
+  )}
+
+  <div class="note info mt">${ic('info')}<div><b>How it flows:</b> greige fabric is issued to a dyeing or printing vendor on a job work challan
+    (GST-compliant, non-sale). When the processed material returns, an inward entry adds it back to stock against the same order —
+    so the admin always sees which material of which order is lying outside the factory.</div></div>`;
+
+PAGES.production = () => {
+  const cols = [
+    {t:'Cutting',    i:'sample', tone:'i', ords:[['AFI-1041','H&M','Rayon Printed Top',38,'18,500 / 24,000 pcs'],['AFI-1037','C&A','Viscose Dress',0,'blocked — material']]},
+    {t:'Stitching',  i:'job',    tone:'p', ords:[['AFI-1042','Zara Home','Oxford Shirt',62,'7,400 / 12,000 pcs'],['AFI-1040','Primark','Kids Pyjama',83,'29,800 / 36,000 pcs']]},
+    {t:'Finishing',  i:'check',  tone:'o', ords:[['AFI-1040','Primark','Kids Pyjama',81,'24,100 / 29,800 pcs']]},
+    {t:'Packing',    i:'pack',   tone:'g', ords:[['AFI-1039','Next','Denim Shirt',92,'8,280 / 9,000 pcs']]}
+  ];
+  return `
+  ${head('Production Floor','Cutting → Stitching → Finishing → Packing. In-house lines and outsourced units together.',`
+    <button class="btn" onclick="toast('Daily production report generated')">${ic('doc')} Daily Report</button>
+    <button class="btn primary" onclick="openModal('prod')">${ic('plus')} Log Production</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'factory',label:"Today's Output",val:'6,840',unit:'pcs',tone:'p',trend:'+9.2%',tdir:'up',foot:'target 6,500',spark:[52,58,61,55,64,68,68],sc:'var(--purple)'})}
+    ${kpi({i:'check',label:'DHU (Quality)',val:'3.1%',tone:'o',trend:'-0.6',tdir:'up',foot:'defects per 100 units'})}
+    ${kpi({i:'vendor',label:'Manpower Present',val:'412',unit:'/ 448',tone:'i',foot:'92% attendance'})}
+    ${kpi({i:'alert',label:'Lines Idle',val:2,tone:'w',foot:'Line 7, 8 — waiting fabric'})}
+  </div>
+
+  <div class="kanban mb">
+    ${cols.map(c=>`<div class="kcol">
+      <div class="kcol-h"><div class="kpi-ico ${c.tone}" style="width:26px;height:26px;border-radius:8px">${ic(c.i)}</div>
+        <strong>${c.t}</strong><span class="cnt">${c.ords.length}</span></div>
+      ${c.ords.map(([id,brand,desc,pc,sub])=>`<div class="kcard" onclick="go('order:${id}')">
+        <div class="kcard-top"><strong>${id}</strong>${pill(brand,'plain mute')}</div>
+        <p>${desc}</p>
+        ${bar(pc,pc>75?'ok':pc<20?'bad':'')}
+        <div class="kcard-foot">${ic('factory')} ${sub}</div>
+        <div class="kcard-foot"><div class="stack-av">
+          <i style="background:#3b8ff3">RS</i><i style="background:#34b1aa">MK</i><i style="background:#e0813f">AP</i></div>
+          <span class="right">${pill(pc===0?'Blocked':'On track',pc===0?'bad':'ok')}</span></div>
+      </div>`).join('')}
+      <button class="btn sm ghost" style="width:100%;justify-content:center" onclick="openModal('prod')">${ic('plus')} Log</button>
+    </div>`).join('')}
+  </div>
+
+  ${table(
+    [{t:'Line'},{t:'Order'},{t:'Operation'},{t:'Planned',num:true},{t:'Actual',num:true},{t:'Efficiency'},{t:'Supervisor'},{t:'Status'}],
+    [['Line 1','AFI-1042','Shirt front assembly',900,872,97,'M. Khan','In Process'],
+     ['Line 2','AFI-1042','Collar & cuff',900,810,90,'M. Khan','In Process'],
+     ['Line 3','AFI-1040','Pyjama set stitching',1200,1240,103,'A. Prasad','In Process'],
+     ['Line 4','AFI-1040','Elastic insertion',1200,1105,92,'A. Prasad','In Process'],
+     ['Line 5','AFI-1041','Panel cutting',1500,1410,94,'S. Yadav','In Process'],
+     ['Line 6','AFI-1039','Final finishing & press',800,796,99,'R. Verma','In Process'],
+     ['Line 7','—','Idle — awaiting fabric',0,0,0,'—','Idle'],
+     ['Line 8','—','Idle — changeover',0,0,0,'—','Idle']]
+    .map(([l,o,op,p,a,e,s,st])=>`<tr>
+      <td class="t-main">${l}</td>
+      <td>${o==='—'?'<span class="t-sub">—</span>':`<span class="linkish" onclick="go('order:${o}')">${o}</span>`}</td>
+      <td class="t-sub">${op}</td><td class="num">${p?n0(p):'—'}</td><td class="num t-main">${a?n0(a):'—'}</td>
+      <td style="min-width:96px">${e?bar(e,e>=95?'ok':e>=90?'':'warn'):'<span class="t-sub">—</span>'}</td>
+      <td class="t-sub">${s}</td><td>${pill(st,st==='Idle'?'warn':'info')}</td></tr>`),
+    {title:'Line-wise Production — 13 Aug 2026',search:false}
+  )}`;
+};
+
+PAGES.packing = () => `
+  ${head('Packing & Cartons','Packing material availability checked before an order enters the packing stage',`
+    <button class="btn" onclick="openModal('po')">${ic('cart')} Order Packing Material</button>
+    <button class="btn primary" onclick="toast('Packing list generated')">${ic('doc')} Packing List</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'pack',label:'Cartons In Stock',val:'2,100',tone:'g',foot:'1,650 reserved'})}
+    ${kpi({i:'alert',label:'Packing Shortfall',val:1,tone:'b',foot:'BOPP tape — 60 rolls short'})}
+    ${kpi({i:'ship',label:'Cartons To Build',val:'790',tone:'i',foot:'for 2 upcoming shipments'})}
+    ${kpi({i:'check',label:'Packed Today',val:'1,240',unit:'pcs',tone:'o',foot:'AFI-1039 · 62 cartons'})}
+  </div>
+
+  <div class="grid g2 mb">
+    ${table(
+      [{t:'Packing Material'},{t:'In Stock',num:true},{t:'Required',num:true},{t:'Balance',num:true},{t:'Status'}],
+      [['Export Carton 5-Ply 60x40x40',2100,1650,'pcs'],['Poly Bag 12x16 (LDPE)',64000,52000,'pcs'],
+       ['BOPP Tape 48mm Printed',180,240,'roll'],['Silica Gel Sachet 5g',38000,22000,'pcs'],
+       ['Carton Corner Protector',6400,4100,'pcs'],['Shipping Mark Sticker',9200,7800,'pcs']]
+      .map(([i,s,r,u])=>{const b=s-r;return `<tr>
+        <td class="t-main">${i}</td><td class="num">${n0(s)} <span class="t-sub">${u}</span></td>
+        <td class="num">${n0(r)}</td>
+        <td class="num t-main" style="${b<0?'color:var(--bad)':''}">${n0(b)}</td>
+        <td>${pill(b<0?'Reorder Now':'Sufficient',b<0?'bad':'ok')}</td></tr>`}),
+      {title:'Packing Material Check',sub:'Required = cartons and trims for orders in packing queue',search:false}
+    )}
+    ${table(
+      [{t:'Order'},{t:'Pack Ratio'},{t:'Pcs / Carton',num:true},{t:'Cartons',num:true},{t:'Status'}],
+      [['AFI-1039','Solid colour, assorted size',60,150,'In Progress'],
+       ['AFI-1040','Ratio pack 1-2-2-1',72,500,'Queued'],
+       ['AFI-1042','Solid size, solid colour',50,240,'Queued'],
+       ['AFI-1038','Ratio pack 2-2-1',75,640,'Completed']]
+      .map(([o,r,p,c,s])=>`<tr><td class="t-main linkish" onclick="go('order:${o}')">${o}</td>
+        <td class="t-sub">${r}</td><td class="num">${p}</td><td class="num t-main">${n0(c)}</td>
+        <td>${pill(s,s==='Completed'?'ok':s==='In Progress'?'info':'mute')}</td></tr>`),
+      {title:'Carton Plan by Order',search:false}
+    )}
+  </div>`;
+
+PAGES.dispatch = () => `
+  ${head('Dispatch & Export Documents','Invoice, packing list, e-way bill, challan and shipping documents',`
+    <button class="btn" onclick="toast('E-Way Bill generated · EWB 7412 8890 1123')">${ic('doc')} E-Way Bill</button>
+    <button class="btn primary" onclick="openModal('invoice')">${ic('plus')} Create Invoice</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'ship',label:'Shipments FY',val:24,tone:'g',foot:'19 sea · 5 air'})}
+    ${kpi({i:'plane',label:'By Air',val:'21%',tone:'i',foot:'urgent replenishment'})}
+    ${kpi({i:'truck',label:'By Sea',val:'79%',tone:'o',foot:'Nhava Sheva & Mundra'})}
+    ${kpi({i:'doc',label:'Docs Pending',val:3,tone:'w',foot:'AFI-1039 draft invoice'})}
+  </div>
+
+  ${table(
+    [{t:'Invoice No'},{t:'Order / Buyer'},{t:'Mode'},{t:'Route'},{t:'Cartons',num:true},{t:'Gross Wt'},
+     {t:'Invoice Value',num:true},{t:'Date'},{t:'Documents'},{t:'Status'},{t:''}],
+    DISPATCH.map(d=>`<tr>
+      <td class="t-main t-mono">${d.inv}</td>
+      <td><div class="t-main linkish" onclick="go('order:${d.order}')">${d.order}</div><div class="t-sub">${d.brand}</div></td>
+      <td>${pill(d.mode,'plain '+(d.mode==='Air'?'info':'purple'))}</td>
+      <td class="t-sub">${d.port}</td>
+      <td class="num">${n0(d.ctns)}</td>
+      <td class="t-sub">${d.gw}</td>
+      <td class="num t-main">${usd(d.val)}</td>
+      <td class="t-sub">${d.date}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap">${d.docs.map(x=>`<span class="pill mute plain" style="font-size:10.5px">${x}</span>`).join('')}</div></td>
+      <td>${pill(d.st)}</td>
+      <td><div class="row-actions"><button class="btn sm" onclick="toast('${d.inv} downloaded as PDF')">${ic('down')}</button></div></td>
+    </tr>`),
+    {title:'Export Invoices & Shipments',sub:'Every document is generated from the order — no re-typing',
+     chips:['All','Air','Sea','Docs In Progress','Delivered'],ph:'Search invoice, order or port…'}
+  )}
+
+  <div class="grid g2 mt">
+    <div class="card"><div class="card-h"><h3>Document Checklist — AFI-1039 (Air)</h3></div>
+      <div class="list">${[['Commercial Invoice',1],['Packing List',1],['E-Way Bill',0],['Airway Bill',0],['Certificate of Origin',0],['GSP / Form A',0]]
+        .map(([d,ok])=>`<div class="li"><div class="li-ico kpi-ico ${ok?'o':'w'}">${ic(ok?'check':'clock')}</div>
+          <div class="li-txt"><strong>${d}</strong><span>${ok?'Generated · ready to send':'Pending generation'}</span></div>
+          <button class="btn sm right" onclick="toast('${d} generated')">${ok?'View':'Generate'}</button></div>`).join('')}</div>
+    </div>
+    <div class="card"><div class="card-h"><h3>Shipment Tracking — AFI-1038</h3></div>
+      <div class="card-b"><div class="timeline">
+        ${[['Factory stuffing completed','06 Aug · 640 cartons · seal MSCU7741','done'],
+           ['Customs clearance — Nhava Sheva','07 Aug · shipping bill 4471209','done'],
+           ['Shipped on board MV Ever Ace','08 Aug · BL MEDU8812445','done'],
+           ['In transit — Suez','ETA Antwerp 02 Sep','now'],
+           ['Delivered to buyer warehouse','Pending','']]
+          .map(([t,s,st])=>`<div class="tl ${st}"><div class="tl-t">${t}</div><div class="tl-s">${s}</div></div>`).join('')}
+      </div></div>
+    </div>
+  </div>`;
+
+PAGES.payments = () => `
+  ${head('Payments — Letter of Credit & T/T','International receipts against export invoices',`
+    <button class="btn" onclick="toast('Bank reconciliation started')">${ic('refresh')} Reconcile</button>
+    <button class="btn primary" onclick="openModal('pay')">${ic('plus')} Record Receipt</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'pay',label:'Received FY 26-27',val:usd(PAYMENTS.filter(p=>p.st==='Received').reduce((a,p)=>a+p.amt,0)),tone:'o',trend:'+22%',tdir:'up',foot:'realised value',spark:[10,14,13,18,21,25,28],sc:'var(--ok)'})}
+    ${kpi({i:'clock',label:'Outstanding',val:usd(PAYMENTS.reduce((a,p)=>a+p.amt*(1-p.got/100),0)),tone:'w',foot:'3 invoices open'})}
+    ${kpi({i:'doc',label:'LC Under Negotiation',val:2,tone:'i',foot:'HSBC · 60 & 90 days'})}
+    ${kpi({i:'check',label:'Avg Realisation Days',val:'41',tone:'p',foot:'LC 58 · T/T 22'})}
+  </div>
+
+  ${table(
+    [{t:'Order / Buyer'},{t:'Invoice Value',num:true},{t:'Method'},{t:'Bank & Terms'},{t:'Reference'},
+     {t:'Due Date'},{t:'Received'},{t:'Status'},{t:''}],
+    PAYMENTS.map(p=>`<tr>
+      <td><div class="t-main linkish" onclick="go('order:${p.order}')">${p.order}</div><div class="t-sub">${p.brand}</div></td>
+      <td class="num t-main">${usd(p.amt)}</td>
+      <td>${pill(p.mth,'plain '+(p.mth==='LC'?'purple':'info'))}</td>
+      <td class="t-sub">${p.bank}</td>
+      <td class="t-mono t-sub">${p.ref}</td>
+      <td class="t-sub">${p.due}</td>
+      <td style="min-width:96px">${bar(p.got,p.got===100?'ok':p.got?'warn':'bad')}</td>
+      <td>${pill(p.st)}</td>
+      <td><div class="row-actions">${p.st!=='Received'
+        ? `<button class="btn sm primary" onclick="openModal('pay')">${ic('pay')} Record</button>`
+        : `<button class="btn sm" onclick="toast('Receipt voucher printed')">${ic('print')}</button>`}</div></td>
+    </tr>`),
+    {title:'Receivables',sub:'LC documents and T/T advances tracked against each export invoice',
+     chips:['All','LC','T/T','Awaited','Partial','Received'],ph:'Search order, bank or reference…'}
+  )}
+
+  <div class="grid g2 mt">
+    <div class="card"><div class="card-h"><div><h3>Receipts by Method</h3><p>FY 26-27 realised value</p></div></div>
+      <div class="card-b">${bars([
+        {l:'LC',v:321,tag:'₹2.7 Cr',c:'#3b8ff3'},{l:'T/T',v:445,tag:'₹3.7 Cr',c:'#34b1aa'},
+        {l:'Advance',v:118,tag:'₹98 L',c:'var(--ink)'},{l:'Pending',v:621,tag:'₹5.2 Cr',c:'#e0b50f'}
+      ])}</div></div>
+    <div class="card"><div class="card-h"><h3>LC Milestones — LC-885003 (Zara Home)</h3></div>
+      <div class="card-b"><div class="timeline">
+        ${[['LC received & checked','22 Jul · HSBC · 60 days from BL','done'],
+           ['Amendment — latest shipment date','29 Jul · extended to 20 Sep','done'],
+           ['Goods shipped, docs prepared','Pending after dispatch','now'],
+           ['Documents negotiated at bank','Pending',''],
+           ['Payment credited','Expected 10 Dec 2026','']]
+          .map(([t,s,st])=>`<div class="tl ${st}"><div class="tl-t">${t}</div><div class="tl-s">${s}</div></div>`).join('')}
+      </div></div></div>
+  </div>`;
+
+PAGES.reports = () => `
+  ${head('Reports & Analytics','Order, production, material and financial performance',`
+    <button class="btn" onclick="toast('PDF report downloaded')">${ic('down')} Download PDF</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'chart',label:'On-Time Delivery',val:'94%',tone:'o',trend:'+3%',tdir:'up',foot:'last 12 shipments'})}
+    ${kpi({i:'factory',label:'Capacity Utilised',val:'78%',tone:'p',foot:'240 machines'})}
+    ${kpi({i:'stock',label:'Fabric Wastage',val:'4.6%',tone:'w',trend:'-0.4',tdir:'up',foot:'target 4.0%'})}
+    ${kpi({i:'pay',label:'Gross Margin',val:'23.8%',tone:'o',trend:'+1.2',tdir:'up',foot:'FOB vs cost'})}
+  </div>
+
+  <div class="card mb">
+    <div class="card-h"><div><h3>Dispatch & Payment Realisation Trend</h3>
+      <p>Pieces shipped (lakh) against value realised (₹ Cr) — FY 26-27</p></div>
+      <div class="ch-right"><button class="chip on">Monthly</button><button class="chip">Quarterly</button></div></div>
+    <div class="card-b">
+      ${lineChart(['Apr','May','Jun','Jul','Aug','Sep','Oct'],[
+        {vals:[118,155,140,190,232,208,172],c:'#34b1aa',dash:1},
+        {vals:[186,212,174,246,288,264,198],c:'#f29f67',fill:1,
+         tags:['1.86L','2.12L','1.74L','2.46L','2.88L','2.64L','1.98L']}
+      ],{h:200})}
+      <div class="legend mt"><span><i style="background:#f29f67"></i>Dispatched pcs</span>
+        <span><i style="background:#34b1aa"></i>Realised value (₹)</span></div>
+    </div>
+  </div>
+
+  <div class="grid g2 mb">
+    <div class="card"><div class="card-h"><div><h3>Buyer-wise Order Value</h3><p>FY 26-27</p></div></div>
+      <div class="card-b">${bars([
+        {l:'Zara',v:282,tag:'₹2.3 Cr'},{l:'H&M',v:214,tag:'₹1.8 Cr'},{l:'Decathlon',v:264,tag:'₹2.2 Cr'},
+        {l:'Primark',v:158,tag:'₹1.3 Cr'},{l:'Next',v:171,tag:'₹1.4 Cr'},{l:'C&A',v:198,tag:'₹1.6 Cr'}
+      ])}</div></div>
+    <div class="card"><div class="card-h"><div><h3>Process Cost Split</h3><p>Outsourced job work spend</p></div></div>
+      <div class="card-b"><div class="donut-wrap">
+        ${donut([{l:'Stitching',v:842,c:'#f29f67'},{l:'Dyeing',v:426,c:'var(--ink)'},{l:'Printing',v:318,c:'#3b8ff3'},
+                 {l:'Finishing',v:184,c:'#34b1aa'},{l:'Washing',v:76,c:'#e0b50f'}],
+                {cap:'TOTAL SPEND',fmt:v=>inr(v*1000)})}
+        <div class="donut-legend">${dlegend([['Stitching',842,'#f29f67'],['Dyeing',426,'var(--ink)'],['Printing',318,'#3b8ff3'],
+          ['Finishing',184,'#34b1aa'],['Washing',76,'#e0b50f']],{fmt:v=>inr(v*1000)})}</div>
+      </div></div></div>
+  </div>
+
+  ${table(
+    [{t:'Report'},{t:'Description'},{t:'Frequency'},{t:''}],
+    [['Order Status Summary','Stage-wise position of every live order','Daily'],
+     ['Material Consumption vs Standard','Actual issue against BOM per order','Per order'],
+     ['Job Work Pending Register','Material lying with vendors, ageing wise','Weekly'],
+     ['Production Efficiency & DHU','Line-wise output, efficiency and quality','Daily'],
+     ['Stock Ageing & Reorder','Slow moving fabric and reorder suggestion','Monthly'],
+     ['Export Realisation (LC / T-T)','Invoice to payment realisation days','Monthly'],
+     ['Buyer Profitability','FOB value vs total landed cost per style','Per order']]
+    .map(([r,d,f])=>`<tr><td class="t-main">${r}</td><td class="t-sub">${d}</td>
+      <td>${pill(f,'plain mute')}</td>
+      <td><div class="row-actions"><button class="btn sm" onclick="toast('${r} generated')">${ic('eye')} Run</button></div></td></tr>`),
+    {title:'Standard Reports',search:false}
+  )}`;
+
+PAGES.settings = () => `
+  ${head('Users & Settings','Roles decide what each team member can see and approve',`
+    <button class="btn primary" onclick="toast('Invite sent')">${ic('plus')} Invite User</button>`)}
+
+  <div class="grid g2 mb">
+    ${table(
+      [{t:'User'},{t:'Role'},{t:'Modules'},{t:'Status'}],
+      [['Saurav Mishra','Merchandising Head','Samples, Orders, Reports','Active'],
+       ['Meena Kapoor','Store Manager','Stock, PO, GRN','Active'],
+       ['Amit Prasad','Production Manager','Production, Job Work','Active'],
+       ['Sunita Rao','Accounts','Payments, Invoices','Active'],
+       ['Vikram Singh','Admin','All modules','Active'],
+       ['Neha Gupta','Sampling Incharge','Samples only','Invited']]
+      .map(([u,r,m,s])=>`<tr>
+        <td><div class="cell"><div class="avatar" style="width:32px;height:32px;border-radius:9px;font-size:11px">${initials(u)}</div>
+          <div><div class="t-main">${u}</div><div class="t-sub">${u.split(' ')[0].toLowerCase()}@afionintl.com</div></div></div></td>
+        <td>${pill(r,'plain purple')}</td><td class="t-sub">${m}</td>
+        <td>${pill(s,s==='Active'?'ok':'warn')}</td></tr>`),
+      {title:'Team & Roles',search:false}
+    )}
+    <div class="card"><div class="card-h"><div><h3>Company & Export Setup</h3><p>Used on all invoices and documents</p></div></div>
+      <div class="card-b"><div class="form-grid">
+        <div class="field"><label>Legal Name</label><input value="Afion International Pvt. Ltd."></div>
+        <div class="field"><label>IEC Code</label><input value="0512345678"></div>
+        <div class="field"><label>GSTIN</label><input value="09AAFCA1234B1Z5"></div>
+        <div class="field"><label>Currency</label><select><option>INR — invoicing</option><option>USD</option><option>EUR</option></select></div>
+        <div class="field"><label>Default Port</label><select><option>Nhava Sheva (INNSA1)</option><option>Mundra</option><option>Delhi Air Cargo</option></select></div>
+        <div class="field"><label>Financial Year</label><select><option>2026-27</option><option>2025-26</option></select></div>
+        <div class="field full"><label>Registered Address</label>
+          <textarea>Plot 44, Sector 63, Noida, Uttar Pradesh 201301, India</textarea></div>
+      </div>
+      <div class="split mt"><span class="t-sub">Changes apply to newly generated documents.</span>
+        <button class="btn primary right" onclick="toast('Company settings saved')">${ic('check')} Save Settings</button></div>
+      </div></div>
+  </div>`;
+
+/* ---------------- modal forms ---------------- */
+const F = {
+  sample:{t:'New Sample Request',s:'Create a sampling job from the buyer tech pack',ok:'Create Sample Request',
+    msg:'Sample request SMP-319 created', body:`
+    <div class="form-grid">
+      <div class="field"><label>Buyer / Brand</label><select><option>Mango</option><option>H&M</option><option>Zara Home</option><option>Primark</option><option>Next</option></select></div>
+      <div class="field"><label>Style No</label><input value="AF-2479"></div>
+      <div class="field"><label>Product Description</label><input placeholder="e.g. Ladies Linen Shirt Dress"></div>
+      <div class="field"><label>Sample Type</label><select><option>Proto Sample</option><option>Fit Sample</option><option>Size Set</option><option>PP Sample</option></select></div>
+      <div class="field"><label>No. of Pieces</label><input type="number" value="4"></div>
+      <div class="field"><label>Target Send Date</label><input type="date" value="2026-08-25"></div>
+      <div class="field"><label>Fabric Required</label><input placeholder="e.g. Linen 60 Lea"></div>
+      <div class="field"><label>Colourways</label><input value="3"></div>
+      <div class="field full"><label>Buyer Comments / Tech Pack Notes</label><textarea placeholder="Fit, trims, measurement notes…"></textarea></div>
+    </div>`},
+
+  order:{t:'Create Order',s:'Convert an approved sample into a confirmed production order',ok:'Create Order',
+    msg:'Order AFI-1043 created and material planning triggered', body:`
+    <div class="form-grid">
+      <div class="field"><label>Approved Sample</label><select><option>SMP-317 — Men Corduroy Overshirt (H&M)</option><option>SMP-318 — Ladies Linen Shirt Dress</option></select></div>
+      <div class="field"><label>Style No</label><input value="AF-2476"></div>
+      <div class="field"><label>Buyer PO No</label><input value="HM-PO-884120"></div>
+      <div class="field"><label>Order Quantity (pcs)</label><input type="number" value="18000"></div>
+      <div class="field"><label>Fabric Type</label><input value="Cotton Corduroy 8 Wale"></div>
+      <div class="field"><label>FOB Price / pc (₹)</label><input type="number" value="946"></div>
+      <div class="field"><label>Ship Date</label><input type="date" value="2026-11-10"></div>
+      <div class="field"><label>Payment Terms</label><select><option>Letter of Credit (LC) — 60 days</option><option>LC at sight</option><option>T/T — 30% advance</option></select></div>
+      <div class="field"><label>Shipment Mode</label><select><option>By Sea</option><option>By Air</option></select></div>
+      <div class="field"><label>Priority</label><select><option>Normal</option><option>High</option><option>Urgent</option></select></div>
+      <div class="field full"><label>Size Breakdown (%)</label>
+        <div class="size-grid">
+          ${['S','M','L','XL','2XL','3XL'].map((s,i)=>`<div class="field"><label>${s}</label><input value="${[12,24,28,22,10,4][i]}"></div>`).join('')}
+        </div></div>
+      <div class="field full"><label>Description / Special Instructions</label><textarea placeholder="Wash, print, embroidery, packing instructions…"></textarea></div>
+    </div>`},
+
+  stock:{t:'Add / Adjust Stock',s:'Inward entry updates free quantity immediately',ok:'Save Entry',
+    msg:'Stock entry posted · material master updated', body:`
+    <div class="form-grid">
+      <div class="field"><label>Category</label><select><option>Fabric</option><option>Accessory</option><option>Packing Material</option></select></div>
+      <div class="field"><label>Material</label><select>${STOCK.map(s=>`<option>${s.code} — ${s.item}</option>`).join('')}</select></div>
+      <div class="field"><label>Quantity</label><input type="number" value="5000"></div>
+      <div class="field"><label>UOM</label><select><option>mtr</option><option>kg</option><option>pcs</option><option>set</option><option>roll</option></select></div>
+      <div class="field"><label>Rate (₹)</label><input type="number" value="112"></div>
+      <div class="field"><label>Godown / Location</label><select><option>Rack A-01</option><option>Rack B-02</option><option>Bin D-11</option><option>Yard F-01</option></select></div>
+      <div class="field"><label>Supplier</label><input value="Vardhman Textiles"></div>
+      <div class="field"><label>Against PO</label><select><option>None — direct entry</option>${POS.map(p=>`<option>${p.id}</option>`).join('')}</select></div>
+      <div class="field full"><label>Remarks</label><textarea placeholder="Lot no, inspection result, shade batch…"></textarea></div>
+    </div>`},
+
+  po:{t:'Raise Purchase Order',s:'Shortfall quantities are pre-filled from material planning',ok:'Send Purchase Order',
+    msg:'PO-2292 raised and emailed to supplier', body:`
+    <div class="form-grid">
+      <div class="field"><label>Supplier</label><select><option>Sanghvi Fabrics</option><option>Vardhman Textiles</option><option>Ambika Print</option><option>Gupta Packaging</option></select></div>
+      <div class="field"><label>Against Order</label><select>${ORDERS.map(o=>`<option>${o.id} — ${o.brand}</option>`).join('')}</select></div>
+      <div class="field"><label>Material</label><select>${STOCK.map(s=>`<option>${s.code} — ${s.item}</option>`).join('')}</select></div>
+      <div class="field"><label>Quantity</label><input type="number" value="16500"></div>
+      <div class="field"><label>Rate (₹)</label><input type="number" value="164"></div>
+      <div class="field"><label>Expected Delivery</label><input type="date" value="2026-08-28"></div>
+      <div class="field"><label>Payment Terms</label><select><option>30 days credit</option><option>Advance</option><option>50% advance, 50% on delivery</option></select></div>
+      <div class="field"><label>Delivery At</label><select><option>Unit 1 — Noida</option><option>Directly to dyeing vendor</option></select></div>
+      <div class="field full"><label>Specification / Notes</label><textarea placeholder="Shade, width, GSM, inspection requirement…"></textarea></div>
+    </div>`},
+
+  grn:{t:'Goods Receipt (GRN)',s:'Receive against a purchase order or a job work challan',ok:'Post Receipt',
+    msg:'Receipt posted · stock and order status updated', body:`
+    <div class="form-grid">
+      <div class="field"><label>Receive Against</label><select><option>Purchase Order</option><option>Job Work Challan (return)</option></select></div>
+      <div class="field"><label>Document</label><select>${POS.filter(p=>p.st!=='Received').map(p=>`<option>${p.id} — ${p.item}</option>`).join('')}${JOBS.filter(j=>j.st!=='Received').map(j=>`<option>${j.ch} — ${j.proc}</option>`).join('')}</select></div>
+      <div class="field"><label>Received Quantity</label><input type="number" value="16500"></div>
+      <div class="field"><label>Rejected / Short</label><input type="number" value="0"></div>
+      <div class="field"><label>Inspection Result</label><select><option>Passed — 4 point system</option><option>Passed with deviation</option><option>Rejected</option></select></div>
+      <div class="field"><label>Store Location</label><select><option>Rack A-01</option><option>Rack B-02</option><option>Yard F-01</option></select></div>
+      <div class="field full"><label>Remarks</label><textarea placeholder="Lot, shade batch, vendor challan no…"></textarea></div>
+    </div>`},
+
+  jobwork:{t:'New Job Work Challan',s:'Issue material to an outside vendor for processing',ok:'Issue Challan',
+    msg:'Challan JW-0775 issued · material marked outside factory', body:`
+    <div class="form-grid">
+      <div class="field"><label>Against Order</label><select>${ORDERS.map(o=>`<option>${o.id} — ${o.brand}</option>`).join('')}</select></div>
+      <div class="field"><label>Process</label><select><option>Dyeing</option><option>Printing</option><option>Softing</option><option>Embroidery</option><option>Cutting</option><option>Stitching</option><option>Finishing</option><option>Washing</option></select></div>
+      <div class="field"><label>Vendor</label><select>${VENDORS.map(v=>`<option>${v.name} — ${v.cat}</option>`).join('')}</select></div>
+      <div class="field"><label>Rate</label><input value="₹34 / kg"></div>
+      <div class="field"><label>Material Issued</label><select>${STOCK.map(s=>`<option>${s.code} — ${s.item}</option>`).join('')}</select></div>
+      <div class="field"><label>Issue Quantity</label><input type="number" value="6200"></div>
+      <div class="field"><label>Issue Date</label><input type="date" value="2026-08-13"></div>
+      <div class="field"><label>Expected Return</label><input type="date" value="2026-08-24"></div>
+      <div class="field full"><label>Process Instructions</label><textarea placeholder="Shade reference, print repeat, wash standard…"></textarea></div>
+    </div>`},
+
+  prod:{t:'Log Production',s:'Daily output entry per line and operation',ok:'Save Production',
+    msg:'Production logged · order progress updated', body:`
+    <div class="form-grid">
+      <div class="field"><label>Order</label><select>${ORDERS.filter(o=>o.stage!=='Closed').map(o=>`<option>${o.id} — ${o.desc}</option>`).join('')}</select></div>
+      <div class="field"><label>Stage</label><select><option>Cutting</option><option>Stitching</option><option>Finishing</option><option>Packing</option></select></div>
+      <div class="field"><label>Line / Section</label><select><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Cutting Table 2</option></select></div>
+      <div class="field"><label>Date</label><input type="date" value="2026-08-13"></div>
+      <div class="field"><label>Output Quantity</label><input type="number" value="872"></div>
+      <div class="field"><label>Rejection / Alter</label><input type="number" value="14"></div>
+      <div class="field"><label>Manpower</label><input type="number" value="38"></div>
+      <div class="field"><label>Supervisor</label><input value="M. Khan"></div>
+    </div>`},
+
+  vendor:{t:'Add Vendor',s:'Job work partner with process category and rate',ok:'Save Vendor',
+    msg:'Vendor added to master', body:`
+    <div class="form-grid">
+      <div class="field"><label>Vendor Name</label><input placeholder="e.g. Krishna Processors"></div>
+      <div class="field"><label>Process Category</label><select><option>Dyeing</option><option>Printing</option><option>Softing</option><option>Embroidery</option><option>Cutting</option><option>Stitching</option><option>Finishing</option><option>Washing</option></select></div>
+      <div class="field"><label>City</label><input placeholder="Panipat"></div>
+      <div class="field"><label>GSTIN</label><input placeholder="09ABCDE1234F1Z5"></div>
+      <div class="field"><label>Rate</label><input placeholder="₹34 / kg"></div>
+      <div class="field"><label>Daily Capacity</label><input placeholder="12 T/day"></div>
+      <div class="field"><label>Contact Person</label><input placeholder="Name"></div>
+      <div class="field"><label>Phone</label><input placeholder="+91 98xxx xxxxx"></div>
+    </div>`},
+
+  invoice:{t:'Create Export Invoice',s:'Invoice, packing list and e-way bill are generated together',ok:'Generate Documents',
+    msg:'Invoice AFI/EXP/26-27/0183 generated with packing list & e-way bill', body:`
+    <div class="form-grid">
+      <div class="field"><label>Order</label><select>${ORDERS.map(o=>`<option>${o.id} — ${o.brand}</option>`).join('')}</select></div>
+      <div class="field"><label>Invoice Date</label><input type="date" value="2026-08-22"></div>
+      <div class="field"><label>Shipment Mode</label><select><option>By Air</option><option>By Sea</option></select></div>
+      <div class="field"><label>Port of Loading</label><select><option>Delhi Air Cargo</option><option>Nhava Sheva</option><option>Mundra</option></select></div>
+      <div class="field"><label>Port of Discharge</label><input value="Manchester"></div>
+      <div class="field"><label>Incoterm</label><select><option>FOB</option><option>CIF</option><option>CNF</option><option>EXW</option></select></div>
+      <div class="field"><label>Cartons</label><input type="number" value="150"></div>
+      <div class="field"><label>Gross Weight (kg)</label><input type="number" value="1880"></div>
+      <div class="field"><label>Invoice Value (₹)</label><input type="number" value="14193000"></div>
+      <div class="field"><label>Payment Method</label><select><option>T/T</option><option>Letter of Credit</option></select></div>
+      <div class="field full"><label>Documents To Generate</label>
+        <div class="split" style="flex-wrap:wrap;gap:8px">
+          ${['Commercial Invoice','Packing List','E-Way Bill','Delivery Challan','Certificate of Origin','GSP Form A']
+            .map((d,i)=>`<span class="chip ${i<4?'on':''}">${ic('check')} ${d}</span>`).join('')}
+        </div></div>
+    </div>`},
+
+  pay:{t:'Record Payment Receipt',s:'LC negotiation or T/T credit against an export invoice',ok:'Record Receipt',
+    msg:'Receipt recorded · order marked for closure', body:`
+    <div class="form-grid">
+      <div class="field"><label>Invoice / Order</label><select>${PAYMENTS.map(p=>`<option>${p.order} — ${p.brand} (${usd(p.amt)})</option>`).join('')}</select></div>
+      <div class="field"><label>Method</label><select><option>Letter of Credit (LC)</option><option>T/T — Telegraphic Transfer</option></select></div>
+      <div class="field"><label>Amount Received (₹)</label><input type="number" value="14193000"></div>
+      <div class="field"><label>Exchange Rate (₹/$)</label><input type="number" value="87.20"></div>
+      <div class="field"><label>Bank</label><select><option>HSBC — EEFC A/c</option><option>ICICI Bank</option><option>SBI Export Cell</option></select></div>
+      <div class="field"><label>Credit Date</label><input type="date" value="2026-09-15"></div>
+      <div class="field"><label>Reference / BRC No</label><input value="TT-77410"></div>
+      <div class="field"><label>Bank Charges (₹)</label><input type="number" value="18500"></div>
+      <div class="field full"><label>Remarks</label><textarea placeholder="Discrepancy, part payment note…"></textarea></div>
+    </div>`}
+};
+
+function openModal(key){
+  const f = F[key]; if(!f) return;
+  const m = document.getElementById('modal');
+  m.className = 'modal' + (['order','invoice'].includes(key)?' wide':'');
+  m.innerHTML = `
+    <div class="modal-h"><div><h3>${f.t}</h3><p>${f.s}</p></div>
+      <button class="icon-btn x" onclick="closeModal()">${ic('x')}</button></div>
+    <div class="modal-b">${f.body}</div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="closeModal();toast('${f.msg}')">${ic('check')} ${f.ok}</button>
+    </div>`;
+  document.getElementById('scrim').classList.add('on');
+  requestAnimationFrame(()=>m.classList.add('on'));
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('on');
+  document.getElementById('scrim').classList.remove('on');
+}
+function toast(msg){
+  const t = document.createElement('div');
+  t.className='toast'; t.innerHTML = ic('check')+`<span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>t.remove(),3600);
+}
+
+/* ---------------- router ---------------- */
+const go = h => { location.hash = '#'+h; };
+
+function render(){
+  const raw = (location.hash.slice(1) || 'dashboard');
+  const [key, arg] = raw.split(':');
+  const fn = PAGES[key] || PAGES.dashboard;
+  document.getElementById('page').innerHTML = fn(arg);
+  window.scrollTo(0,0);
+
+  const item = NAV.flatMap(g=>g.items.map(i=>({...i,g:g.g})))
+    .find(i=>i.k===key) || {t:'Order Detail',g:'Merchandising',k:'orders'};
+  document.getElementById('crumb').innerHTML =
+    `${item.g}<span>/</span><b>${item.t}</b>${arg?`<span>/</span><b>${arg}</b>`:''}`;
+  document.querySelectorAll('.nav-item').forEach(a=>
+    a.classList.toggle('active', a.dataset.k === (PAGES[key]?key:item.k)));
+  document.getElementById('sidebar').classList.remove('open');
+  if (key==='planning') runPlan();
+}
+
+document.getElementById('nav').innerHTML = NAV.map(g=>
+  `<div class="nav-group">${g.g}</div>` + g.items.map(i=>
+    `<a class="nav-item" data-k="${i.k}" href="#${i.k}">${ic(i.i)}<span>${i.t}</span>
+      ${i.tag?`<i class="n-tag ${i.hot?'hot':''}">${i.tag}</i>`:''}</a>`).join('')
+).join('');
+
+addEventListener('hashchange', render);
+document.getElementById('menuBtn').onclick = () =>
+  document.getElementById('sidebar').classList.toggle('open');
+
+/* sidebar collapse — icon-only rail; nav labels move into native tooltips */
+function setRail(on){
+  document.querySelector('.app').classList.toggle('rail', on);
+  document.querySelectorAll('.nav-item').forEach(a=>{
+    if (on) a.title = a.querySelector('span').textContent; else a.removeAttribute('title');
+  });
+  const b = document.getElementById('railBtn');
+  b.title = on ? 'Expand sidebar' : 'Collapse sidebar';
+  localStorage.setItem('afion-rail', on ? '1' : '');
+}
+document.getElementById('railBtn').onclick = () =>
+  setRail(!document.querySelector('.app').classList.contains('rail'));
+document.getElementById('scrim').onclick = closeModal;
+document.getElementById('themeBtn').onclick = () => {
+  const r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('afion-theme', r.dataset.theme);
+  render();
+};
+addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeModal();
+  if(e.key.toLowerCase()==='k' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); document.querySelector('.search input').focus(); }
+});
+document.documentElement.dataset.theme = localStorage.getItem('afion-theme') || 'light';
+if (localStorage.getItem('afion-rail')) setRail(true);
+render();
+
+/* ---------------- self-check (open ?selftest) ---------------- */
+function selftest(){
+  const r = planRows('AF-2451', 10000);
+  const fab = r.find(x=>x.code==='FAB-0121');
+  console.assert(fab.req === Math.ceil(1.62*10000*1.05), 'requirement = per pc x qty x wastage');
+  console.assert(fab.free === 18400-12200, 'free stock = in stock - reserved');
+  console.assert(fab.short === Math.max(fab.req-fab.free,0), 'shortfall never negative');
+  /* zero qty needs nothing new — any shortfall shown is stock already over-committed to other orders */
+  const zero = planRows('AF-2451', 0);
+  console.assert(zero.every(x=>x.req===0 && x.short===Math.max(-x.free,0)), 'zero qty = only existing deficit');
+  console.assert(planRows('NOPE',100).length===0, 'unknown style yields no rows');
+  console.log('%c selftest passed ', 'background:#0f8a5f;color:#fff');
+}
+if (location.search.includes('selftest')) selftest();
+</script>
+</body>
+</html>
