@@ -107,7 +107,7 @@ a{color:inherit;text-decoration:none}
 .hero-stat b{letter-spacing:-.2px}
 .card-h h3,.modal-h h3,.brand-text strong{letter-spacing:0}
 
-/* ---------- layout ---------- */
+/* ---------- layout ---------- */ 
 .app{display:flex;min-height:100vh}
 
 .sidebar{
@@ -674,6 +674,22 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .stock-need span{display:block;font-size:10.4px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:700}
 .stock-need b{font-size:16px;font-weight:750;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
 
+/* ---------- users & roles ---------- */
+.perm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.perm{
+  display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--border);
+  border-radius:9px;background:var(--surface-2);font-size:12.3px;font-weight:600;
+  cursor:pointer;transition:.15s;user-select:none;
+}
+.perm:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.perm input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer;flex:none}
+.perm.on{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--accent)}
+@media(max-width:980px){.perm-grid{grid-template-columns:repeat(2,1fr)}}
+
+.role-card{border:1px solid var(--border);border-radius:12px;padding:13px 14px;background:var(--surface-2)}
+.role-card h4{font-size:13px;font-weight:700}
+.role-mods{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+
 /* wrapping location detail (long "x in-house / y at vendor" strings) */
 .loc-w{font-size:11.4px;color:var(--muted);margin-top:3px;max-width:150px;line-height:1.35}
 
@@ -865,7 +881,9 @@ const I = {
   plane:'M17.8 19.2L16 11l3.5-3.5a2.1 2.1 0 00-3-3L13 8 4.8 6.2a.5.5 0 00-.5.8L8 11l-2 2H3l2 3 3 2 2-2v-3l4 3.7a.5.5 0 00.8-.5z',
   refresh:'M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5',
   filter:'M3 4h18l-7 8v7l-4-2v-5z',
-  search:'M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-3.5-3.5'
+  search:'M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-3.5-3.5',
+  users:'M15 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M8 11a4 4 0 100-8 4 4 0 000 8M19 8v6M22 11h-6',
+  key:'M21 2l-9.6 9.6M15.5 7.5l3 3L21 8l-3-3M11.6 11.6a5 5 0 11-7.1 7.1 5 5 0 017.1-7.1z'
 };
 const ic = (n,cls='') => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${I[n]||I.info}"/></svg>`;
 
@@ -897,7 +915,8 @@ const NAV = [
   ]},
   {g:'System', items:[
     {k:'reports',   t:'Reports & Analytics', i:'chart'},
-    {k:'settings',  t:'Users & Settings',    i:'gear'}
+    {k:'users',     t:'Users & Roles',       i:'users'},
+    {k:'settings',  t:'Settings',            i:'gear'}
   ]}
 ];
 
@@ -1163,6 +1182,63 @@ const opLocation = o =>
   : o.done >= o.planned ? 'Factory'
   : o.done > 0          ? `${n0(o.done)} in-house / ${n0(opPend(o))} at vendor`
   : o.vendor;
+
+/* ---------- daily production log — manual entries from the floor ---------- */
+const todayStr = () => new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+
+const PRODLOG = [
+  {date:todayStr(), order:'AFI-1042', stage:'Stitching', exec:'In-house', where:'Line 3',
+   workers:38, out:872,  rej:14, sup:'M. Khan'},
+  {date:todayStr(), order:'AFI-1042', stage:'Stitching', exec:'In-house', where:'Line 4',
+   workers:35, out:810,  rej:11, sup:'M. Khan'},
+  {date:todayStr(), order:'AFI-1040', stage:'Finishing', exec:'In-house', where:'Line 6',
+   workers:24, out:1240, rej:9,  sup:'R. Verma'},
+  {date:todayStr(), order:'AFI-1042', stage:'Cutting',   exec:'Vendor',   where:'Precision Cutting Co.',
+   workers:0,  out:3000, rej:0,  sup:'Gate · GRN-0002'},
+  {date:'28 Aug',   order:'AFI-1041', stage:'Cutting',   exec:'In-house', where:'Cutting Table 2',
+   workers:12, out:1410, rej:22, sup:'S. Yadav'},
+  {date:'28 Aug',   order:'AFI-1040', stage:'Stitching', exec:'Vendor',   where:'Anand Stitching Unit',
+   workers:0,  out:2400, rej:0,  sup:'Gate · GRN-0001'}
+];
+const FLOOR_LINES = ['Line 1','Line 2','Line 3','Line 4','Line 5','Line 6','Line 7','Line 8',
+                     'Cutting Table 1','Cutting Table 2','Packing Hall'];
+
+/* one entry = log row + matching production operation moves forward */
+function applyProdLog(e){
+  PRODLOG.unshift(e);
+  let op = PRODOPS.find(o=>o.order===e.order && o.op===e.stage);
+  if (!op){
+    const ord = ORDERS.find(x=>x.id===e.order) || {qty:e.out};
+    op = {order:e.order, op:e.stage, exec:e.exec==='Vendor'?'Outsourced':'In-house',
+          vendor:e.where, planned:ord.qty, done:0};
+    PRODOPS.push(op);
+  }
+  op.done = Math.min(op.done + e.out, op.planned);
+  return op;
+}
+
+/* ---------- users & role-based access ---------- */
+const ROLES = {
+  'Admin':              ['*'],
+  'Merchandising Head': ['dashboard','samples','orders','planning','reports'],
+  'Store Manager':      ['dashboard','stock','po','accessory','gate'],
+  'Production Manager': ['dashboard','production','jobwork','vendors'],
+  'Gate Man':           ['gate'],
+  'Accounts':           ['dashboard','payments','dispatch','reports'],
+  'Sampling Incharge':  ['samples'],
+  'Custom':             []
+};
+const USERS = JSON.parse(localStorage.getItem('afion-users-v2') || 'null') || [
+  {name:'Vikram Singh',  uid:'vikram',    role:'Admin',              mods:['*'], st:'Active',  last:'Today 09:12', pw:'Afion@123'},
+  {name:'Saurav Mishra', uid:'saurav',    role:'Merchandising Head', mods:ROLES['Merchandising Head'], st:'Active', last:'Today 08:40', pw:'Afion@123'},
+  {name:'Meena Kapoor',  uid:'meena',     role:'Store Manager',      mods:ROLES['Store Manager'],      st:'Active', last:'Yesterday 18:05', pw:'Afion@123'},
+  {name:'Amit Prasad',   uid:'amit',      role:'Production Manager', mods:ROLES['Production Manager'], st:'Active', last:'Today 07:55', pw:'Afion@123'},
+  {name:'Ravi Kumar',    uid:'ravi.gate', role:'Gate Man',           mods:ROLES['Gate Man'],           st:'Active', last:'Today 10:02', pw:'Afion@123'},
+  {name:'Sunita Rao',    uid:'sunita',    role:'Accounts',           mods:ROLES['Accounts'],           st:'Active', last:'2 days ago', pw:'Afion@123'},
+  {name:'Neha Gupta',    uid:'neha',      role:'Sampling Incharge',  mods:ROLES['Sampling Incharge'],  st:'Invited', last:'—', pw:''}
+];
+const saveUsers = () => localStorage.setItem('afion-users-v2', JSON.stringify(USERS));
+const navTitle = k => (NAV.flatMap(g=>g.items).find(i=>i.k===k)||{t:k}).t;
 
 /* ---------- stock: physical / reserved / free (§15) ---------- */
 const physical = r => r.qty;
@@ -2276,16 +2352,49 @@ PAGES.production = () => {
   return `
   ${head('Production Floor','Cutting → Stitching → Finishing → Packing. In-house lines and outsourced units together.',`
     <button class="btn" onclick="toast('Daily production report generated')">${ic('doc')} Daily Report</button>
-    <button class="btn primary" onclick="openModal('prod')">${ic('plus')} Log Production</button>`)}
+    <button class="btn" onclick="openGate()">${ic('truck')} Receive from Vendor</button>
+    <button class="btn primary" onclick="openProdLog()">${ic('plus')} Log Production</button>`)}
 
-  <div class="grid g4 mb">
-    ${kpi({i:'factory',label:"Today's Output",val:'6,840',unit:'pcs',tone:'p',trend:'+9.2%',tdir:'up',foot:'target 6,500',spark:[52,58,61,55,64,68,68],sc:'var(--purple)'})}
-    ${kpi({i:'job',label:'Outsourced Operations',val:PRODOPS.filter(o=>o.exec==='Outsourced').length,tone:'i',
-      foot:`${PRODOPS.filter(o=>o.exec==='In-house').length} in-house`})}
-    ${kpi({i:'alert',label:'Pending at Vendors',val:n0(outQ),unit:'pcs',tone:'b',foot:'outsourced work not yet returned'})}
-    ${kpi({i:'check',label:'DHU (Quality)',val:'3.1%',tone:'o',trend:'-0.6',tdir:'up',foot:'defects per 100 units'})}
-  </div>
+  ${(()=>{
+    const t = PRODLOG.filter(l=>l.date===todayStr());
+    const outIn = t.filter(l=>l.exec!=='Vendor').reduce((a,l)=>a+l.out,0);
+    const outV  = t.filter(l=>l.exec==='Vendor').reduce((a,l)=>a+l.out,0);
+    const wk    = t.reduce((a,l)=>a+l.workers,0);
+    const rej   = t.reduce((a,l)=>a+l.rej,0);
+    return `<div class="grid g4 mb">
+    ${kpi({i:'factory',label:"Today's Total Output",val:n0(outIn+outV),unit:'pcs',tone:'p',
+      foot:`${n0(outIn)} made in-house · ${n0(outV)} from vendors`,spark:[52,58,61,55,64,68,68],sc:'var(--purple)'})}
+    ${kpi({i:'vendor',label:'Workers Deployed Today',val:n0(wk),tone:'i',
+      foot:wk?`avg ${Math.round(outIn/wk)} pcs / worker`:'no entries yet today'})}
+    ${kpi({i:'truck',label:'Received From Vendors',val:n0(outV),unit:'pcs',tone:'o',
+      foot:'verified through gate entry'})}
+    ${kpi({i:'alert',label:"Today's Rejection",val:n0(rej),unit:'pcs',tone:'w',
+      foot:(outIn+rej)?((rej/(outIn+rej)*100).toFixed(1)+'% of output'):'—'})}
+  </div>`})()}
 
+  ${table(
+    [{t:'Date'},{t:'Order'},{t:'Stage'},{t:'Made At'},{t:'Workers',num:true},{t:'Output',num:true},
+     {t:'Rejection',num:true},{t:'Pcs/Worker',num:true},{t:'Supervisor / Source'}],
+    PRODLOG.map(l=>`<tr>
+      <td class="t-sub">${l.date}${l.date===todayStr()?' <span class="pill ok plain" style="font-size:10px">Today</span>':''}</td>
+      <td><span class="linkish t-main" onclick="go('order:${l.order}')">${l.order}</span></td>
+      <td class="t-main">${l.stage}</td>
+      <td>${pill(l.exec==='Vendor'?'VENDOR':'IN-HOUSE',l.exec==='Vendor'?'purple':'ok')}
+        <div class="t-sub" style="margin-top:3px">${l.where}</div></td>
+      <td class="num">${l.workers?n0(l.workers):'—'}</td>
+      <td class="num t-main" style="color:var(--ok)">+${n0(l.out)}</td>
+      <td class="num" style="${l.rej?'color:var(--bad);font-weight:650':'color:var(--faint)'}">${l.rej?n0(l.rej):'—'}</td>
+      <td class="num t-sub">${l.workers?n0(Math.round(l.out/l.workers)):'—'}</td>
+      <td class="t-sub">${l.sup}</td>
+    </tr>`),
+    {title:'Daily Production Log — Manual Entries',
+     sub:'Every entry is filled from the floor — which line produced how many pieces with how many workers, and what came back from vendors',
+     chips:['All','Today','Cutting','Stitching','Finishing','Packing','VENDOR','IN-HOUSE'],
+     ph:'Search order, line, vendor or supervisor…',
+     right:`<button class="btn sm primary" onclick="openProdLog()">${ic('plus')} New Entry</button>`}
+  )}
+
+  <div class="mt"></div>
   <div class="kanban mb">
     ${cols.map(c=>`<div class="kcol">
       <div class="kcol-h"><div class="kpi-ico ${c.tone}" style="width:26px;height:26px;border-radius:8px">${ic(c.i)}</div>
@@ -2305,7 +2414,7 @@ PAGES.production = () => {
         <div class="kcard-foot"><span class="loc">${ic('info')} ${opLocation(o)}</span>
           <span class="right">${pill(opState(o))}</span></div>
       </div>`}).join('')}
-      <button class="btn sm ghost" style="width:100%;justify-content:center" onclick="openModal('prod')">${ic('plus')} Log</button>
+      <button class="btn sm ghost" style="width:100%;justify-content:center" onclick="openProdLog('${c.t}')">${ic('plus')} Log ${c.t}</button>
     </div>`).join('')}
   </div>
 
@@ -2614,26 +2723,84 @@ PAGES.reports = () => `
     {title:'Standard Reports',search:false}
   )}`;
 
+/* ---------------- Users & Roles — full page ---------------- */
+PAGES.users = () => `
+  ${head('Users & Roles','Create users, set their ID and password, and tick exactly which modules each one can see',`
+    <button class="btn" onclick="resetDemoUsers()">${ic('refresh')} Reset Demo Users</button>
+    <button class="btn primary" onclick="openUser(-1)">${ic('plus')} Add User</button>`)}
+
+  <div class="grid g4 mb">
+    ${kpi({i:'users',label:'Total Users',val:USERS.length,tone:'p',
+      foot:`${Object.keys(ROLES).length-1} role templates`})}
+    ${kpi({i:'check',label:'Active',val:USERS.filter(u=>u.st==='Active').length,tone:'o',
+      foot:'can use the system right now'})}
+    ${kpi({i:'clock',label:'Invited',val:USERS.filter(u=>u.st==='Invited').length,tone:'w',
+      foot:'first login pending'})}
+    ${kpi({i:'alert',label:'Disabled',val:USERS.filter(u=>u.st==='Disabled').length,tone:'b',
+      foot:'access revoked'})}
+  </div>
+
+  ${table(
+    [{t:'User'},{t:'Login ID'},{t:'Role'},{t:'Module Access'},{t:'Last Active'},{t:'Status'},{t:''}],
+    USERS.map((u,i)=>`<tr style="${u.st==='Disabled'?'opacity:.55':''}">
+      <td><div class="cell"><div class="avatar" style="width:34px;height:34px;border-radius:9px;font-size:11.5px">${initials(u.name)}</div>
+        <div><div class="t-main">${u.name}</div><div class="t-sub">${u.uid}@afionintl.com</div></div></div></td>
+      <td class="t-mono t-main">${u.uid}</td>
+      <td>${pill(u.role,'plain purple')}</td>
+      <td>${u.mods[0]==='*'
+          ? `<span class="pill gold">All ${NAV.flatMap(g=>g.items).length} modules</span>`
+          : `<span class="pill info plain" title="${u.mods.map(navTitle).join(' · ')}">${u.mods.length} modules</span>
+             <div class="t-sub" style="margin-top:3px">${u.mods.slice(0,3).map(navTitle).join(' · ')}${u.mods.length>3?' …':''}</div>`}</td>
+      <td class="t-sub">${u.last}</td>
+      <td>${pill(u.st, u.st==='Active'?'ok':u.st==='Invited'?'warn':'mute')}</td>
+      <td><div class="row-actions">
+        <button class="btn sm" onclick="openUser(${i})">${ic('gear')} Edit</button>
+        <button class="btn sm ${u.st==='Disabled'?'':'danger'}" onclick="toggleUser(${i})">
+          ${u.st==='Disabled'?'Enable':'Disable'}</button></div></td>
+    </tr>`),
+    {title:'Team',sub:'Create a new user with Add User — ID, password, role and module access all in one form',
+     chips:['All','Active','Invited','Disabled','Admin'],ph:'Search name, ID or role…'}
+  )}
+
+  <div class="card mt">
+    <div class="card-h"><div><h3>Role Templates</h3>
+      <p>Selecting a role pre-fills this module access automatically — it can still be adjusted per user</p></div></div>
+    <div class="card-b"><div class="grid g4">
+      ${Object.entries(ROLES).filter(([r])=>r!=='Custom').map(([r,m])=>`
+        <div class="role-card">
+          <div class="split"><h4>${r}</h4>
+            <span class="pill mute plain right">${USERS.filter(u=>u.role===r).length} users</span></div>
+          <div class="role-mods">${m[0]==='*'
+            ? `<span class="pill gold">Full access</span>`
+            : m.map(k=>`<span class="pill mute plain" style="font-size:10.3px">${navTitle(k)}</span>`).join('')}</div>
+        </div>`).join('')}
+    </div></div>
+  </div>
+
+  <div class="note info mt">${ic('info')}<div><b>Demo note:</b> users created here are saved in the browser
+    and survive a refresh. Real login and password security come in the backend phase — this screen
+    demonstrates the access-control design and flow.</div></div>`;
+
 PAGES.settings = () => `
-  ${head('Users & Settings','Roles decide what each team member can see and approve',`
-    <button class="btn primary" onclick="toast('Invite sent')">${ic('plus')} Invite User</button>`)}
+  ${head('Settings','Company and export setup — printed on every generated document',`
+    <button class="btn primary" onclick="go('users')">${ic('users')} Users & Roles</button>`)}
 
   <div class="grid g2 mb">
-    ${table(
-      [{t:'User'},{t:'Role'},{t:'Modules'},{t:'Status'}],
-      [['Saurav Mishra','Merchandising Head','Samples, Orders, Reports','Active'],
-       ['Meena Kapoor','Store Manager','Stock, PO, GRN','Active'],
-       ['Amit Prasad','Production Manager','Production, Job Work','Active'],
-       ['Sunita Rao','Accounts','Payments, Invoices','Active'],
-       ['Vikram Singh','Admin','All modules','Active'],
-       ['Neha Gupta','Sampling Incharge','Samples only','Invited']]
-      .map(([u,r,m,s])=>`<tr>
-        <td><div class="cell"><div class="avatar" style="width:32px;height:32px;border-radius:9px;font-size:11px">${initials(u)}</div>
-          <div><div class="t-main">${u}</div><div class="t-sub">${u.split(' ')[0].toLowerCase()}@afionintl.com</div></div></div></td>
-        <td>${pill(r,'plain purple')}</td><td class="t-sub">${m}</td>
-        <td>${pill(s,s==='Active'?'ok':'warn')}</td></tr>`),
-      {title:'Team & Roles',search:false}
-    )}
+    <div class="card"><div class="card-h"><div><h3>Access Control</h3><p>User and role management now has its own page</p></div></div>
+      <div class="card-b">
+        <div class="split mb">
+          <div class="kpi-ico p" style="width:42px;height:42px">${ic('users')}</div>
+          <div><div class="t-main" style="font-size:15px">${USERS.length} users · ${Object.keys(ROLES).length-1} roles</div>
+            <div class="t-sub">${USERS.filter(u=>u.st==='Active').length} active · ${USERS.filter(u=>u.st==='Invited').length} invited</div></div>
+          <button class="btn primary right" onclick="go('users')">${ic('users')} Open Users & Roles</button>
+        </div>
+        <div class="list">
+          ${USERS.slice(0,4).map(u=>`<div class="li" style="padding-left:0;padding-right:0">
+            <div class="avatar" style="width:30px;height:30px;border-radius:8px;font-size:10.5px">${initials(u.name)}</div>
+            <div class="li-txt"><strong>${u.name}</strong><span>${u.role}</span></div>
+            ${pill(u.st,u.st==='Active'?'ok':'warn')}</div>`).join('')}
+        </div>
+      </div></div>
     <div class="card"><div class="card-h"><div><h3>Company & Export Setup</h3><p>Used on all invoices and documents</p></div></div>
       <div class="card-b"><div class="form-grid">
         <div class="field"><label>Legal Name</label><input value="Afion International Pvt. Ltd."></div>
@@ -2705,7 +2872,7 @@ function confirmGate(){
   const veh = (document.getElementById('gateVeh')||{}).value || '—';
   const grn = nextNo('grn','GRN-');
   const gno = nextNo('gate','GE-');
-  const day = new Date().getDate()+' Aug';
+  const day = todayStr();
 
   d.rec[d.kind==='po' ? 'receipts' : 'returns'].push({grn, date:day, qty, by:'Gate Man'});
 
@@ -2713,6 +2880,15 @@ function confirmGate(){
   const code = d.kind==='po' ? d.rec.code : d.rec.code;
   const st = STOCK.find(s=>s.code===code);
   if (st) st.qty += qty;
+
+  /* job-work return = production received from a vendor → goes into the daily log too */
+  if (d.kind==='jw'){
+    const j = d.rec;
+    const entry = {date:day, order:j.order, stage:j.proc, exec:'Vendor', where:j.vendor,
+                   workers:0, out:qty, rej:0, sup:'Gate · '+grn};
+    if (['Cutting','Stitching','Finishing','Packing'].includes(j.proc)) applyProdLog(entry);
+    else PRODLOG.unshift(entry);
+  }
 
   GATES.unshift({no:gno, kind:d.kind, doc:d.id, party:d.party, item:d.item, order:d.order,
     ord:d.ord, prev:d.got, cur:qty, uom:d.uom, veh, grn, date:day,
@@ -2854,19 +3030,6 @@ const F = {
       <div class="field"><label>Issue Date</label><input type="date" value="2026-08-13"></div>
       <div class="field"><label>Expected Return</label><input type="date" value="2026-08-24"></div>
       <div class="field full"><label>Process Instructions</label><textarea placeholder="Shade reference, print repeat, wash standard…"></textarea></div>
-    </div>`},
-
-  prod:{t:'Log Production',s:'Daily output entry per line and operation',ok:'Save Production',
-    msg:'Production logged · order progress updated', body:`
-    <div class="form-grid">
-      <div class="field"><label>Order</label><select>${ORDERS.filter(o=>o.stage!=='Closed').map(o=>`<option>${o.id} — ${o.desc}</option>`).join('')}</select></div>
-      <div class="field"><label>Stage</label><select><option>Cutting</option><option>Stitching</option><option>Finishing</option><option>Packing</option></select></div>
-      <div class="field"><label>Line / Section</label><select><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Cutting Table 2</option></select></div>
-      <div class="field"><label>Date</label><input type="date" value="2026-08-13"></div>
-      <div class="field"><label>Output Quantity</label><input type="number" value="872"></div>
-      <div class="field"><label>Rejection / Alter</label><input type="number" value="14"></div>
-      <div class="field"><label>Manpower</label><input type="number" value="38"></div>
-      <div class="field"><label>Supervisor</label><input value="M. Khan"></div>
     </div>`},
 
   vendor:{t:'Add Vendor',s:'Job work partner with process category and rate',ok:'Save Vendor',
@@ -3149,6 +3312,148 @@ function openLedger(code){
   });
 }
 
+/* ---------- Daily Production Entry (manual, floor se) ---------- */
+function openProdLog(preStage){
+  modalShell({
+    title:'Log Production — Daily Entry',
+    sub:'How many workers made how many pieces — or how many pieces came back from a vendor',
+    body:`
+      <div class="form-grid">
+        <div class="field"><label>Date</label>
+          <input id="plDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+        <div class="field"><label>Order</label>
+          <select id="plOrder">${ORDERS.filter(o=>o.stage!=='Closed')
+            .map(o=>`<option value="${o.id}">${o.id} — ${o.brand} (${o.desc})</option>`).join('')}</select></div>
+        <div class="field"><label>Stage</label>
+          <select id="plStage">${['Cutting','Stitching','Finishing','Packing']
+            .map(s=>`<option ${s===preStage?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div class="field"><label>Where Was It Done</label>
+          <select id="plExec" onchange="plExecSync()">
+            <option value="In-house">In the factory (in-house)</option>
+            <option value="Vendor">At a vendor (outsourced)</option>
+          </select></div>
+        <div class="field"><label>Line / Vendor</label><select id="plWhere"></select></div>
+        <div class="field"><label>Workers Deployed</label>
+          <input id="plWorkers" type="number" value="10" min="0">
+          <span class="hint">Leave 0 for a vendor entry</span></div>
+        <div class="field"><label>Pieces Made / Received</label>
+          <input id="plOut" type="number" value="500" min="1"></div>
+        <div class="field"><label>Rejection / Alter</label>
+          <input id="plRej" type="number" value="0" min="0"></div>
+        <div class="field"><label>Supervisor</label><input id="plSup" value="M. Khan"></div>
+        <div class="field full"><label>Remarks</label>
+          <textarea placeholder="Operation detail, machine issue, line change…"></textarea></div>
+      </div>`,
+    foot:`<button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveProdLog()">${ic('check')} Save Entry</button>`
+  });
+  plExecSync();
+}
+function plExecSync(){
+  const exec = document.getElementById('plExec').value;
+  const opts = exec==='Vendor' ? VENDORS.map(v=>v.name) : FLOOR_LINES;
+  document.getElementById('plWhere').innerHTML = opts.map(o=>`<option>${o}</option>`).join('');
+  const w = document.getElementById('plWorkers');
+  if (exec==='Vendor'){ w.value = 0; }
+}
+function saveProdLog(){
+  const $ = id => document.getElementById(id);
+  const out = Math.max(parseInt($('plOut').value||0,10),0);
+  if (out<=0){ toast('Piece quantity is required'); return; }
+  const d = $('plDate').value;
+  const e = {
+    date: d ? new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) : todayStr(),
+    order:$('plOrder').value, stage:$('plStage').value,
+    exec: $('plExec').value==='Vendor' ? 'Vendor' : 'In-house',
+    where:$('plWhere').value,
+    workers:Math.max(parseInt($('plWorkers').value||0,10),0),
+    out, rej:Math.max(parseInt($('plRej').value||0,10),0),
+    sup:$('plSup').value || '—'
+  };
+  const op = applyProdLog(e);
+  closeModal();
+  toast(`${n0(e.out)} pcs logged · ${e.stage} @ ${e.where} · order ${Math.round(op.done/op.planned*100)}% complete`);
+  render();
+}
+
+/* ---------- Users & Roles — add user, ID/password, module access ---------- */
+function openUser(i){
+  const u = i>=0 ? USERS[i] : {name:'', uid:'', role:'Custom', mods:[], st:'Active', pw:''};
+  const mods = NAV.flatMap(g=>g.items);
+  const has = k => u.mods[0]==='*' || u.mods.includes(k);
+  modalShell({
+    wide:true,
+    title: i>=0 ? `Edit User — ${u.name}` : 'Add New User',
+    sub:'Set the ID and password, pick a role, and tick the modules this user should see',
+    body:`
+      <div class="form-grid">
+        <div class="field"><label>Full Name</label><input id="uName" value="${u.name}" placeholder="e.g. Rakesh Sharma"></div>
+        <div class="field"><label>User ID (login)</label><input id="uUid" value="${u.uid}" placeholder="e.g. rakesh" ${i>=0?'readonly':''}></div>
+        <div class="field"><label>Password</label>
+          <div class="split" style="gap:7px">
+            <input id="uPass" style="flex:1" placeholder="${i>=0?'Leave blank to keep current':'Minimum 6 characters'}">
+            <button class="btn sm" onclick="genPass()">${ic('key')} Generate</button>
+          </div></div>
+        <div class="field"><label>Role</label>
+          <select id="uRole" onchange="roleTemplate()">${Object.keys(ROLES)
+            .map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select></div>
+        <div class="field"><label>Status</label>
+          <select id="uSt">${['Active','Invited','Disabled']
+            .map(s=>`<option ${s===u.st?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div class="field"><label>Phone (optional)</label><input placeholder="+91 98xxx xxxxx"></div>
+      </div>
+      <div class="field full mt">
+        <label>Module Access — the screens this user will see</label>
+        <div class="perm-grid">
+          ${mods.map(m=>`<label class="perm ${has(m.k)?'on':''}">
+            <input type="checkbox" data-k="${m.k}" ${has(m.k)?'checked':''}
+              onchange="this.closest('.perm').classList.toggle('on',this.checked)"> ${m.t}</label>`).join('')}
+        </div>
+        <span class="hint">Changing the role resets the ticks to its template — you can still adjust them manually. Admin = every module.</span>
+      </div>`,
+    foot:`<button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveUser(${i})">${ic('check')} ${i>=0?'Save Changes':'Create User'}</button>`
+  });
+}
+function roleTemplate(){
+  const t = ROLES[document.getElementById('uRole').value] || [];
+  document.querySelectorAll('.perm input').forEach(c=>{
+    const on = t[0]==='*' || t.includes(c.dataset.k);
+    c.checked = on; c.closest('.perm').classList.toggle('on', on);
+  });
+}
+function genPass(){
+  document.getElementById('uPass').value = 'Afion@' + Math.floor(1000 + Math.random()*9000);
+  toast('Password generated — share it with the user');
+}
+function saveUser(i){
+  const $ = id => document.getElementById(id).value;
+  const name = $('uName').trim(), uid = $('uUid').trim().toLowerCase(), pass = $('uPass');
+  if (!name || !uid){ toast('Name and User ID are both required'); return; }
+  if (i<0 && USERS.some(u=>u.uid===uid)){ toast(`User ID "${uid}" already exists — choose another`); return; }
+  if (i<0 && pass.length<6){ toast('Password must be at least 6 characters'); return; }
+  const picked = [...document.querySelectorAll('.perm input:checked')].map(c=>c.dataset.k);
+  const total  = NAV.flatMap(g=>g.items).length;
+  const role   = $('uRole');
+  const rec = { name, uid, role, st:$('uSt'),
+    mods: (role==='Admin' || picked.length===total) ? ['*'] : picked,
+    pw: pass || (i>=0 ? USERS[i].pw : ''),
+    last: i>=0 ? USERS[i].last : '—' };
+  if (i>=0) USERS[i] = rec; else USERS.push(rec);
+  saveUsers(); closeModal();
+  toast(i>=0 ? `${name} updated` : `User created · ID: ${uid} · ${rec.mods[0]==='*'?'all':rec.mods.length} modules`);
+  render();
+}
+function toggleUser(i){
+  const u = USERS[i];
+  u.st = u.st==='Disabled' ? 'Active' : 'Disabled';
+  saveUsers(); toast(`${u.name} is now ${u.st}`); render();
+}
+function resetDemoUsers(){
+  localStorage.removeItem('afion-users-v2');
+  toast('Users reset to demo defaults — refresh the page');
+}
+
 function openModal(key){
   const f = F[key]; if(!f) return;
   const m = document.getElementById('modal');
@@ -3282,8 +3587,20 @@ function selftest(){
   console.assert(materialPosition('AFI-1042').length>0, 'order material position resolves rows');
   console.assert(materialPosition('NOPE').length===0, 'unknown order yields no movement rows');
 
+  /* --- daily production log moves the matching operation forward --- */
+  const tOp = applyProdLog({date:'x',order:'AFI-9999',stage:'Cutting',exec:'In-house',
+                            where:'L1',workers:5,out:50,rej:0,sup:'t'});
+  console.assert(tOp.done===50 && tOp.planned===50, 'log entry advances (or creates) its operation');
+  console.assert(PRODLOG[0].out===50, 'log entry lands at the top of the register');
+  PRODOPS.pop(); PRODLOG.shift();   /* leave demo data untouched */
+
+  /* --- roles / users --- */
+  console.assert(ROLES['Gate Man'].includes('gate'), 'gate man role sees the gate module');
+  console.assert(ROLES['Admin'][0]==='*', 'admin sees everything');
+  console.assert(USERS.every(u=>u.uid && u.role), 'every user has an id and a role');
+
   console.log('%c selftest passed — '+
-    '5 planning + 6 purchase + 5 job work + 2 gate + 5 production/stock + 3 movement assertions ',
+    '5 planning + 6 purchase + 5 job work + 2 gate + 5 production/stock + 3 movement + 5 log/users assertions ',
     'background:#279e97;color:#fff');
 }
 if (location.search.includes('selftest')) selftest();
